@@ -1,16 +1,36 @@
+# 构建产物与本地状态
 /.acl-recovery/
 /.research/
-/dist/
-/results/
 /.cache/
+/.recover/
 /.temp/
 /.tmp/
+/.tmpaudit-*/
 /.gocache/
 /.gomodcache/
 /.gotmp/
 /.pnpm-store/
-/.recover/
+/dist/
+/results/
 /%SystemDrive%/
-/.tmpaudit-*/
+/.impeccable/
+
+# 依赖
 node_modules/
+
+# 二进制
 *.exe
+
+# 生成物
+/tools/native-plugin-compiler/dist/
+
+# 第三方 fork 里与本项目无关的部分
+/third_party/mygo/.claude/
+/third_party/mygo/.github/
+
+# 编辑器与系统
+/.idea/
+/.vscode/
+*.log
+.DS_Store
+Thumbs.db
