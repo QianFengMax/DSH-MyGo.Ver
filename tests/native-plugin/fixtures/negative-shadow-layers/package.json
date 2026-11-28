@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.0",
+    "name":  "@mygo-fixture/native-plugin-negative-shadow-layers",
+    "dsh":  {
+                "client":  {
+                               "platform":  "web"
+                           }
+            },
+    "description":  "Two box-shadow layers: IR v0 carries one",
+    "type":  "module",
+    "private":  true
+}

@@ -1,0 +1,79 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-css-gap-row-column",
+    "entry": "logic.js",
+    "root": "r4"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexWrap": "wrap",
+      "rowGap": 4,
+      "columnGap": 8,
+      "padding": {
+        "top": 12,
+        "right": 12,
+        "bottom": 12,
+        "left": 12
+      }
+    },
+    "s1": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8,
+      "rowGap": 12
+    },
+    "s2": {
+      "display": "flex",
+      "columnGap": 7
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r4",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r3"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1"
+    }
+  ]
+}

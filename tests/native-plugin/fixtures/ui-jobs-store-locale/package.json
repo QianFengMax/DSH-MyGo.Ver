@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-jobs-store-locale",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-jobs shape: the Session panel background-jobs section with a store seat, a locale namespace and the running indicator",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

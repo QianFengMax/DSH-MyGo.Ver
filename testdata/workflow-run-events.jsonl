@@ -1,0 +1,10 @@
+{"seq":1,"type":"turn/start","data":{"turn":1}}
+{"seq":2,"type":"step/start","data":{"turn":1,"step":1}}
+{"seq":3,"type":"tool-workflow/run-start","data":{"runId":"run-audit-1","name":"Audit release"}}
+{"seq":4,"type":"tool-workflow/agent-start","data":{"runId":"run-audit-1","seq":1,"label":"Read changelog","phase":"Review","childId":"child-review-1"}}
+{"seq":5,"type":"tool-workflow/agent-start","data":{"runId":"run-audit-1","seq":2,"label":"Check tests","childId":"child-tests-1"}}
+{"seq":6,"type":"tool-workflow/agent-end","data":{"runId":"run-audit-1","seq":1,"outcome":"completed"}}
+{"seq":7,"type":"tool-workflow/agent-end","data":{"runId":"run-audit-1","seq":2,"outcome":"failed"}}
+{"seq":8,"type":"tool-workflow/run-end","data":{"runId":"run-audit-1","stopReason":"error"}}
+{"seq":9,"type":"step/end","data":{"turn":1,"step":1}}
+{"seq":10,"type":"turn/end","data":{"turn":1,"reason":{"kind":"completed"}}}

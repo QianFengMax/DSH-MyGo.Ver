@@ -1,0 +1,161 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-css-gradient",
+    "entry": "logic.js",
+    "root": "r8"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8
+    },
+    "s1": {
+      "backgroundImage": {
+        "kind": "linear",
+        "angle": 90,
+        "stops": [
+          {
+            "color": "#ff0000",
+            "pos": 0
+          },
+          {
+            "color": "#0000ff",
+            "pos": 1
+          }
+        ]
+      },
+      "height": 8
+    },
+    "s2": {
+      "backgroundImage": {
+        "kind": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "#ff0000",
+            "pos": 0
+          },
+          {
+            "color": "#0000ff",
+            "pos": 1
+          }
+        ]
+      },
+      "height": 8
+    },
+    "s3": {
+      "backgroundImage": {
+        "kind": "linear",
+        "angle": 45,
+        "stops": [
+          {
+            "color": "#ff0000",
+            "pos": 0
+          },
+          {
+            "color": "#00ff00",
+            "pos": 0.5
+          },
+          {
+            "color": "#0000ff",
+            "pos": 1
+          }
+        ]
+      },
+      "height": 8
+    },
+    "s4": {
+      "background": "#2c2c2e",
+      "backgroundImage": {
+        "kind": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "#00000000",
+            "pos": 0
+          },
+          {
+            "color": "#00000080",
+            "pos": 1
+          }
+        ]
+      },
+      "height": 8
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r8",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s3",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "text",
+      "expr": "e3"
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s4",
+      "children": [
+        "r6"
+      ]
+    },
+    "r8": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r3",
+        "r5",
+        "r7"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1"
+    }
+  ]
+}

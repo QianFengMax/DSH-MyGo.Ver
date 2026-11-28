@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/negative-configforms-apply",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Negative: an apply() call into an unbound official service (ctx.configForms.get) must fail the compile with file:line",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+.card {
+  /* Padding stays a DIP number: viewport units need the runtime layout pass. */
+  padding: 2vw;
+}

@@ -1,0 +1,634 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-structure",
+    "entry": "logic.js",
+    "root": "r62"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8,
+      "padding": {
+        "top": 12,
+        "right": 16,
+        "bottom": 12,
+        "left": 16
+      },
+      "radius": 12,
+      "color": "#f9fafb",
+      "border": {
+        "width": 1,
+        "color": "#ffffff1f"
+      }
+    },
+    "s1": {
+      "fontSize": 13,
+      "lineHeight": 20
+    },
+    "s2": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "color": "#cfd3d6"
+    },
+    "s3": {
+      "height": 28,
+      "padding": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "radius": 8,
+      "background": "#232324",
+      "boxShadow": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#00000040"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 0,
+          "spread": 1,
+          "color": "#ffffff1f",
+          "inset": true
+        }
+      ]
+    }
+  },
+  "components": {
+    "comp2": {
+      "render": "r10",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r26",
+      "hooks": []
+    },
+    "comp4": {
+      "render": "r31",
+      "hooks": []
+    },
+    "comp5": {
+      "render": "r37",
+      "hooks": []
+    },
+    "comp1": {
+      "render": "r62",
+      "hooks": [
+        {
+          "kind": "state",
+          "slot": 0,
+          "init": null,
+          "initExpr": "e0"
+        },
+        {
+          "kind": "ref",
+          "slot": 1,
+          "init": {}
+        },
+        {
+          "kind": "state",
+          "slot": 2,
+          "init": 0
+        },
+        {
+          "kind": "ref",
+          "slot": 3,
+          "init": {}
+        },
+        {
+          "kind": "ref",
+          "slot": 4,
+          "init": {
+            "current": false
+          }
+        },
+        {
+          "kind": "effect",
+          "slot": 5,
+          "depsExpr": "e1",
+          "run": "h0"
+        },
+        {
+          "kind": "ref",
+          "slot": 6,
+          "init": {
+            "current": false
+          }
+        },
+        {
+          "kind": "effect",
+          "slot": 7,
+          "depsExpr": "e5",
+          "run": "h1"
+        },
+        {
+          "kind": "effect",
+          "slot": 8,
+          "depsExpr": "e6",
+          "run": "h2"
+        },
+        {
+          "kind": "local",
+          "slot": 9,
+          "init": 0
+        }
+      ]
+    },
+    "comp6": {
+      "render": "r64",
+      "hooks": []
+    },
+    "comp7": {
+      "render": "r65",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r1": {
+      "kind": "text",
+      "expr": "e4"
+    },
+    "r2": {
+      "kind": "conditional",
+      "expr": "e3",
+      "children": [
+        "r0",
+        "r1"
+      ]
+    },
+    "r3": {
+      "kind": "text",
+      "value": ""
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e8"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "text",
+      "expr": "e9"
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r6"
+      ]
+    },
+    "r8": {
+      "kind": "text",
+      "expr": "e10"
+    },
+    "r9": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r8"
+      ]
+    },
+    "r10": {
+      "kind": "conditional",
+      "expr": "e11",
+      "children": [
+        "r7",
+        "r9"
+      ]
+    },
+    "r11": {
+      "kind": "component",
+      "ref": "comp2",
+      "props": {
+        "mode": {
+          "expr": "e12"
+        },
+        "t": {
+          "expr": "e13"
+        }
+      }
+    },
+    "r12": {
+      "kind": "text",
+      "expr": "e14"
+    },
+    "r13": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r12"
+      ]
+    },
+    "r14": {
+      "kind": "conditional",
+      "expr": "e15",
+      "children": [
+        "r13"
+      ]
+    },
+    "r15": {
+      "kind": "text",
+      "expr": "e17"
+    },
+    "r16": {
+      "kind": "element",
+      "tag": "li",
+      "style": "s1",
+      "children": [
+        "r15"
+      ],
+      "keyExpr": "e16"
+    },
+    "r17": {
+      "kind": "text",
+      "expr": "e19"
+    },
+    "r18": {
+      "kind": "element",
+      "tag": "li",
+      "children": [
+        "r17"
+      ],
+      "keyExpr": "e18"
+    },
+    "r19": {
+      "kind": "list",
+      "expr": "l0",
+      "children": [
+        "r18"
+      ],
+      "item": "item",
+      "index": "index"
+    },
+    "r20": {
+      "kind": "element",
+      "tag": "ul",
+      "children": [
+        "r19"
+      ]
+    },
+    "r21": {
+      "kind": "text",
+      "expr": "e20"
+    },
+    "r22": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r21"
+      ]
+    },
+    "r23": {
+      "kind": "slot",
+      "name": "structure.slot",
+      "spreads": [
+        "e21"
+      ]
+    },
+    "r24": {
+      "kind": "slot",
+      "name": "structure.alt",
+      "spreads": [
+        "e22"
+      ]
+    },
+    "r25": {
+      "kind": "conditional",
+      "expr": "e23",
+      "children": [
+        "r24"
+      ]
+    },
+    "r26": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s1",
+      "children": [
+        "r23",
+        "r25"
+      ]
+    },
+    "r27": {
+      "kind": "component",
+      "ref": "comp3",
+      "props": {
+        "renderSlot": {
+          "expr": "e24"
+        },
+        "t": {
+          "expr": "e25"
+        },
+        "mode": {
+          "expr": "e26"
+        }
+      }
+    },
+    "r28": {
+      "kind": "text",
+      "expr": "e27"
+    },
+    "r29": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r28"
+      ]
+    },
+    "r30": {
+      "kind": "text",
+      "value": ""
+    },
+    "r31": {
+      "kind": "conditional",
+      "expr": "e28",
+      "children": [
+        "r29",
+        "r30"
+      ]
+    },
+    "r32": {
+      "kind": "component",
+      "ref": "comp4",
+      "props": {
+        "show": {
+          "expr": "e29"
+        },
+        "t": {
+          "expr": "e30"
+        }
+      }
+    },
+    "r33": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r2"
+      ]
+    },
+    "r34": {
+      "kind": "text",
+      "expr": "e31"
+    },
+    "r35": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r34"
+      ]
+    },
+    "r36": {
+      "kind": "text",
+      "expr": "e32"
+    },
+    "r37": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r36"
+      ]
+    },
+    "r38": {
+      "kind": "svgUse",
+      "icon": "copy-outline-regular"
+    },
+    "r39": {
+      "kind": "component",
+      "ref": "comp5",
+      "props": {
+        "t": {
+          "expr": "e33"
+        },
+        "icon": {
+          "node": "r38"
+        }
+      }
+    },
+    "r40": {
+      "kind": "text",
+      "expr": "e35"
+    },
+    "r41": {
+      "kind": "element",
+      "tag": "button",
+      "style": "s3",
+      "children": [
+        "r40"
+      ],
+      "events": {
+        "onClick": "h3"
+      },
+      "props": {
+        "id": {
+          "expr": "e34"
+        }
+      }
+    },
+    "r42": {
+      "kind": "text",
+      "expr": "e36"
+    },
+    "r43": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r42"
+      ]
+    },
+    "r44": {
+      "kind": "text",
+      "expr": "e37"
+    },
+    "r45": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r44"
+      ]
+    },
+    "r46": {
+      "kind": "text",
+      "expr": "e38"
+    },
+    "r47": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r46"
+      ]
+    },
+    "r48": {
+      "kind": "text",
+      "expr": "e39"
+    },
+    "r49": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r48"
+      ]
+    },
+    "r50": {
+      "kind": "text",
+      "expr": "e40"
+    },
+    "r51": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r50"
+      ]
+    },
+    "r52": {
+      "kind": "text",
+      "expr": "e41"
+    },
+    "r53": {
+      "kind": "text",
+      "expr": "e42"
+    },
+    "r54": {
+      "kind": "conditional",
+      "expr": "e43",
+      "children": [
+        "r52",
+        "r53"
+      ]
+    },
+    "r55": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r54"
+      ]
+    },
+    "r56": {
+      "kind": "text",
+      "expr": "e44"
+    },
+    "r57": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r56"
+      ]
+    },
+    "r58": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r5",
+        "r11",
+        "r14",
+        "r16",
+        "r20",
+        "r22",
+        "r27",
+        "r32",
+        "r33",
+        "r35",
+        "r39",
+        "r41",
+        "r43",
+        "r45",
+        "r47",
+        "r49",
+        "r51",
+        "r55",
+        "r57"
+      ],
+      "props": {
+        "title": {
+          "expr": "e7"
+        }
+      }
+    },
+    "r59": {
+      "kind": "conditional",
+      "expr": "e45",
+      "children": [
+        "r3",
+        "r58"
+      ]
+    },
+    "r60": {
+      "kind": "conditional",
+      "expr": "e46",
+      "children": [
+        "r59"
+      ]
+    },
+    "r61": {
+      "kind": "conditional",
+      "expr": "e47",
+      "children": [
+        "r60"
+      ]
+    },
+    "r62": {
+      "kind": "conditional",
+      "expr": "e48",
+      "children": [
+        "r61"
+      ]
+    },
+    "r63": {
+      "kind": "text",
+      "expr": "e49"
+    },
+    "r64": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s2",
+      "children": [
+        "r63"
+      ]
+    },
+    "r65": {
+      "kind": "slot",
+      "name": "structure.root",
+      "spreads": [
+        "e50"
+      ],
+      "entryKey": "root"
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1",
+      "id": "structure-main"
+    },
+    {
+      "name": "shell.overlay",
+      "component": "comp6",
+      "id": "structure-toast"
+    },
+    {
+      "name": "shell.overlay",
+      "component": "comp7",
+      "id": "structure-root"
+    }
+  ]
+}

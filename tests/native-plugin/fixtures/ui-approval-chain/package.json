@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-approval-chain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-approval shape: a chain registration into conversation.composer with its routing select",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

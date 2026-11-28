@@ -1,0 +1,238 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-ir-features",
+    "entry": "logic.js",
+    "root": "r17",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8,
+      "padding": {
+        "top": 12,
+        "right": 16,
+        "bottom": 12,
+        "left": 16
+      },
+      "radius": 8,
+      "background": "#2c2c2e",
+      "color": "#f9fafb",
+      "states": {
+        "hover": {
+          "background": "#ffffff14"
+        }
+      }
+    },
+    "s1": {
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 500
+    },
+    "s2": {
+      "fontSize": 12,
+      "lineHeight": 18,
+      "color": "#cfd3d6"
+    },
+    "s3": {
+      "padding": {
+        "left": 8
+      },
+      "textOverflow": "ellipsis",
+      "whiteSpace": "nowrap",
+      "borderLeft": {
+        "width": 2,
+        "color": "#ffffff1f"
+      }
+    },
+    "s4": {
+      "width": 16,
+      "height": 16,
+      "flexGrow": 0,
+      "flexShrink": 0,
+      "flexBasis": "auto"
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r17",
+      "hooks": [
+        {
+          "kind": "state",
+          "slot": 0,
+          "init": 0
+        },
+        {
+          "kind": "ref",
+          "slot": 1,
+          "init": {}
+        },
+        {
+          "kind": "state",
+          "slot": 2,
+          "init": false
+        },
+        {
+          "kind": "ref",
+          "slot": 3,
+          "init": {}
+        },
+        {
+          "kind": "effect",
+          "slot": 4,
+          "depsExpr": "e0",
+          "run": "h0"
+        }
+      ]
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r1": {
+      "kind": "text",
+      "expr": "e3"
+    },
+    "r2": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "children": [
+        "r1"
+      ]
+    },
+    "r3": {
+      "kind": "text",
+      "expr": "e4"
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r3"
+      ]
+    },
+    "r5": {
+      "kind": "conditional",
+      "expr": "e5",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "text",
+      "expr": "e6"
+    },
+    "r7": {
+      "kind": "component",
+      "ref": "Button",
+      "props": {
+        "variant": "primary"
+      },
+      "children": [
+        "r6"
+      ],
+      "events": {
+        "onClick": "h1"
+      }
+    },
+    "r8": {
+      "kind": "text",
+      "expr": "e8"
+    },
+    "r9": {
+      "kind": "element",
+      "tag": "li",
+      "style": "s3",
+      "children": [
+        "r8"
+      ],
+      "keyExpr": "e7"
+    },
+    "r10": {
+      "kind": "list",
+      "expr": "l0",
+      "children": [
+        "r9"
+      ],
+      "item": "item",
+      "index": "index"
+    },
+    "r11": {
+      "kind": "element",
+      "tag": "ul",
+      "children": [
+        "r10"
+      ]
+    },
+    "r12": {
+      "kind": "svgUse",
+      "icon": "chevron-down"
+    },
+    "r13": {
+      "kind": "element",
+      "tag": "svg",
+      "style": "s4",
+      "children": [
+        "r12"
+      ],
+      "props": {
+        "viewBox": "0 0 16 16",
+        "fill": "none"
+      }
+    },
+    "r14": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r2",
+        "r5",
+        "r7",
+        "r11",
+        "r13"
+      ],
+      "props": {
+        "data-count": {
+          "expr": "e2"
+        }
+      }
+    },
+    "r15": {
+      "kind": "conditional",
+      "expr": "e9",
+      "children": [
+        "r0",
+        "r14"
+      ]
+    },
+    "r16": {
+      "kind": "conditional",
+      "expr": "e10",
+      "children": [
+        "r15"
+      ]
+    },
+    "r17": {
+      "kind": "conditional",
+      "expr": "e11",
+      "children": [
+        "r16"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1",
+      "id": "ir-features"
+    }
+  ]
+}

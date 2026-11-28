@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/negative-usefactoryslot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Negative: props.useFactorySlot must fail the compile with file:line instead of being lowered to an inject-face hook",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

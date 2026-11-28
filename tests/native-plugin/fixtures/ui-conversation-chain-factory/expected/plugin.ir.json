@@ -1,0 +1,108 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-conversation-chain-factory",
+    "entry": "logic.js",
+    "root": "r6",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp2": {
+      "render": "r0",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r3",
+      "hooks": []
+    },
+    "comp1": {
+      "render": "r6",
+      "hooks": []
+    },
+    "comp5": {
+      "render": "r7",
+      "hooks": []
+    },
+    "comp4": {
+      "render": "r9",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r1": {
+      "kind": "component",
+      "ref": "comp2"
+    },
+    "r2": {
+      "kind": "slot",
+      "name": "conversation.composer",
+      "spreads": [
+        "e0"
+      ],
+      "children": [
+        "r1"
+      ]
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "span"
+    },
+    "r4": {
+      "kind": "component",
+      "ref": "comp2"
+    },
+    "r5": {
+      "kind": "slot",
+      "name": "conversation.content",
+      "spreads": [
+        "e1"
+      ],
+      "props": {
+        "factory": "conversation.content",
+        "slots": {
+          "accessory": "comp3"
+        }
+      },
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r2",
+        "r5"
+      ]
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "span"
+    },
+    "r8": {
+      "kind": "slot",
+      "name": "factory:accessory"
+    },
+    "r9": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r8"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "conversation.session",
+      "component": "comp1",
+      "id": "chain-factory-host"
+    }
+  ]
+}

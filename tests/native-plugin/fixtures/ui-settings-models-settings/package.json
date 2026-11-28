@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-settings-models-settings",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-settings-models shape: settings.section with a children declaration, settings.onboarding, the keyed provider-card seat and the list footer seat",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

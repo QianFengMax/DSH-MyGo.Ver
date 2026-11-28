@@ -1,0 +1,442 @@
+{
+  "plugin": "@mygo-fixture/native-plugin-structure",
+  "theme": "dark",
+  "supported": {
+    "tags": [
+      "div",
+      "span",
+      "button",
+      "input",
+      "label",
+      "a",
+      "ul",
+      "li",
+      "p",
+      "h1",
+      "h2",
+      "h3",
+      "svg",
+      "path",
+      "use",
+      "img",
+      "textarea",
+      "select",
+      "option"
+    ],
+    "cssProperties": [
+      "display",
+      "flex-direction",
+      "align-items",
+      "align-self",
+      "justify-content",
+      "flex-wrap",
+      "gap (one value, or row/column values via gap/rowGap/columnGap)",
+      "padding",
+      "padding-top",
+      "padding-right",
+      "padding-bottom",
+      "padding-left",
+      "padding-block",
+      "padding-inline",
+      "margin",
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+      "margin-block",
+      "margin-inline",
+      "width",
+      "height",
+      "min-width",
+      "min-height",
+      "max-width",
+      "max-height",
+      "box-sizing (border-box is the native default; content-box sizes are converted)",
+      "flex",
+      "flex-grow",
+      "flex-shrink",
+      "flex-basis",
+      "border",
+      "border-top",
+      "border-right",
+      "border-bottom",
+      "border-left",
+      "border-width",
+      "border-color",
+      "border-style",
+      "border-{top,right,bottom,left}-{width,color}",
+      "border-radius",
+      "background",
+      "background-color",
+      "color",
+      "currentColor (resolved to the inherited color)",
+      "background-image linear-gradient(...) (CSS angle + 2..32 stops, over a background color)",
+      "box-shadow (one layer, outer or inset)",
+      "font-size",
+      "font-weight",
+      "font-family",
+      "line-height",
+      "letter-spacing",
+      "em/rem/ch lengths (16px root)",
+      "opacity",
+      "overflow",
+      "overflow-x/overflow-y (same value)",
+      "cursor",
+      "text-align",
+      "white-space",
+      "text-overflow",
+      "text-transform"
+    ],
+    "cssStates": [
+      "hover",
+      "focus",
+      "focus-visible",
+      "active",
+      "disabled"
+    ],
+    "hooks": [
+      "useState (JSON literal init, or initExpr evaluated by the runtime)",
+      "useEffect",
+      "useLayoutEffect (lowered as useEffect)",
+      "useMemo",
+      "useRef (state slot holding {current})",
+      "useCallback (owner-local memoized function; Object.is dependencies)",
+      "useId (compile-time constant id)",
+      "useSyncExternalStore (value = getSnapshot(); subscription deferred)",
+      "custom hooks defined in the package (body inlined into the caller)",
+      "inject-face hooks useXxx(selector) (ctx.props.__hooks.<name>)",
+      "useContext (rejected: no React context)"
+    ],
+    "events": [
+      "onClick",
+      "onChange",
+      "onKeyDown",
+      "onFocus",
+      "onBlur",
+      "onPointerEnter",
+      "onPointerLeave",
+      "onDiscard",
+      "onDone",
+      "onKeyUpCapture",
+      "onCompositionStartCapture",
+      "onCompositionEndCapture"
+    ],
+    "nodeKinds": [
+      "element",
+      "text",
+      "component",
+      "svgUse",
+      "conditional",
+      "list",
+      "slot"
+    ],
+    "logicContext": [
+      "ctx.props",
+      "ctx.state(slot)",
+      "ctx.setState(slot, value)",
+      "ctx.t(text)",
+      "ctx.item",
+      "ctx.index",
+      "ctx.__slots (apply only)"
+    ]
+  },
+  "unsupported": {
+    "tags": [],
+    "cssProperties": [
+      "multiple box-shadow layers (MyGo paints one outer and one inner shadow per element)",
+      "radial-gradient / conic-gradient (IR v0 carries a linear gradient only)",
+      "gradient stop positions in px or mixed units (they need the rendered gradient length)",
+      "position/top/right/bottom/left/inset",
+      "transform",
+      "transition",
+      "animation",
+      "@keyframes",
+      "outline/outline-offset",
+      "z-index",
+      "url() images",
+      "CSS custom properties in class blocks",
+      "@media with declarations",
+      "@supports",
+      "@container",
+      "@position-try",
+      "vendor-prefixed properties",
+      "descendant/child/attribute/:not()/:first-child selectors",
+      ":global()"
+    ],
+    "hooks": [],
+    "modules": [
+      "value imports from other @deepseek-ai/* packages (services, stores, react runtime)",
+      "the package apply() service wiring (only slot registrations are replayed by __np.apply)"
+    ],
+    "propForms": [
+      "owner callback props passed to components (functions are not JSON data; IR v0 has no host binding)",
+      "render-time style={{...}} (dynamic styles only via ctx.setStyle from a handler)",
+      "ref on a non-primitive component (not sinkable to the element it renders)",
+      "children prop / ReactNode-valued props",
+      "JSX spread on DOM elements"
+    ]
+  },
+  "compiled": {
+    "entry": "src/client/index.ts",
+    "components": [
+      {
+        "id": "comp2",
+        "name": "SwitchRow",
+        "file": "src/client/Main.tsx",
+        "line": 50
+      },
+      {
+        "id": "comp3",
+        "name": "SlotHost",
+        "file": "src/client/Main.tsx",
+        "line": 60
+      },
+      {
+        "id": "comp4",
+        "name": "Guarded",
+        "file": "src/client/Main.tsx",
+        "line": 75
+      },
+      {
+        "id": "comp5",
+        "name": "Badge",
+        "file": "src/client/Main.tsx",
+        "line": 70
+      },
+      {
+        "id": "comp1",
+        "name": "Main",
+        "file": "src/client/Main.tsx",
+        "line": 88
+      },
+      {
+        "id": "comp6",
+        "name": "Toast",
+        "file": "src/client/Toast.tsx",
+        "line": 12
+      },
+      {
+        "id": "comp7",
+        "name": "SlotRoot",
+        "file": "src/client/Toast.tsx",
+        "line": 21
+      }
+    ],
+    "slots": [
+      {
+        "name": "settings.general.item",
+        "component": "comp1",
+        "id": "structure-main",
+        "file": "src/client/ui.ts",
+        "line": 16
+      },
+      {
+        "name": "shell.overlay",
+        "component": "comp6",
+        "id": "structure-toast",
+        "file": "src/client/ui.ts",
+        "line": 18
+      },
+      {
+        "name": "shell.overlay",
+        "component": "comp7",
+        "id": "structure-root",
+        "file": "src/client/ui.ts",
+        "line": 19
+      }
+    ],
+    "stylesheets": [
+      {
+        "file": "src/client/Main.module.css",
+        "classes": 4,
+        "breakpoints": []
+      }
+    ],
+    "modulesRead": [
+      "src/client/index.ts",
+      "src/client/ui.ts",
+      "src/client/Main.tsx",
+      "src/client/use-panel.ts",
+      "src/client/Main.module.css",
+      "src/client/Toast.tsx"
+    ],
+    "tagAliases": [
+      {
+        "from": "section",
+        "to": "div",
+        "file": "src/client/Main.tsx",
+        "line": 109
+      },
+      {
+        "from": "strong",
+        "to": "span",
+        "file": "src/client/Main.tsx",
+        "line": 110
+      },
+      {
+        "from": "em",
+        "to": "span",
+        "file": "src/client/Main.tsx",
+        "line": 112
+      }
+    ],
+    "skippedRegistrations": [],
+    "factories": [],
+    "stores": [],
+    "locales": []
+  },
+  "notes": [
+    "src/client/Main.tsx:89: inject-face hook 'projection' lowered to ctx.props.__hooks.projection (key:StringLiteral; runtime binding deferred)",
+    "src/client/use-panel.ts:16: useState init is not a JSON literal; IR carries initExpr e0 (runtime evaluates it at instance init)",
+    "src/client/use-panel.ts:18: useId lowered to the constant 'np-comp1-1'",
+    "src/client/use-panel.ts:20: useLayoutEffect lowered as useEffect",
+    "src/client/use-panel.ts:30: custom hook 'usePanel' inlined into Main (hook graph expanded in call order)",
+    "src/client/Main.tsx:96: useLayoutEffect lowered as useEffect",
+    "src/client/Main.tsx:109: tag <section> lowered to <div> (no native control of its own; style comes from its class)",
+    "src/client/Main.module.css: E:\\mygo-desktop-dsh\\tests\\native-plugin\\fixtures\\structure\\src\\client\\Main.module.css:8: 'font: inherit' is the native default; dropped",
+    "src/client/Main.module.css: E:\\mygo-desktop-dsh\\tests\\native-plugin\\fixtures\\structure\\src\\client\\Main.module.css:10: 'overflow-wrap: anywhere' has no IR v0 field; dropped (visual/interaction hint not carried)",
+    "src/client/Main.tsx:110: tag <strong> lowered to <span> (no native control of its own; style comes from its class)",
+    "src/client/Main.tsx:112: tag <em> lowered to <span> (no native control of its own; style comes from its class)",
+    "src/client/Main.tsx:63: renderSlot('structure.slot') lowered to a slot node (runtime looks up the owner content)",
+    "src/client/Main.tsx:64: renderSlot('structure.alt') lowered to a slot node (runtime looks up the owner content)",
+    "src/client/Main.tsx:120: JSX prop 'icon' lowered to node r38 (runtime materialises it for the primitive)",
+    "src/client/Toast.tsx:14: provider 'Provider' lowered to its child (React context is not modelled)",
+    "src/client/Toast.tsx:22: renderSlot('structure.root') lowered to a slot node (runtime looks up the owner content)",
+    "minimal Intl shim: DateTimeFormat/NumberFormat/Segmenter subset, locale fixed to zh-CN/en-US, no ICU calendars/time zones/CLDR patterns",
+    "minimal URLSearchParams shim: query-string subset (get/set/has/append/delete/toString)",
+    "minimal Temporal shim: UTC-only Instant/PlainDate/PlainDateTime subset; no DST or time-zone database (offsetNanoseconds is 0)"
+  ],
+  "breakpoints": [],
+  "deferred": {
+    "injectHooks": [
+      {
+        "name": "projection",
+        "selector": "'plan'",
+        "form": "key:StringLiteral",
+        "file": "src/client/Main.tsx",
+        "line": 89
+      }
+    ],
+    "callbackProps": [],
+    "hostCalls": [
+      {
+        "method": "props.actions.setTab",
+        "file": "src/client/Main.tsx",
+        "line": 100
+      }
+    ],
+    "stateInits": [
+      {
+        "component": "comp1",
+        "slot": 0,
+        "expr": "e0",
+        "file": "src/client/use-panel.ts",
+        "line": 16
+      }
+    ],
+    "functionProps": [],
+    "inlinedHooks": [
+      {
+        "name": "usePanel",
+        "component": "comp1",
+        "file": "src/client/use-panel.ts",
+        "line": 30
+      }
+    ],
+    "providers": [
+      {
+        "name": "Provider",
+        "file": "src/client/Toast.tsx",
+        "line": 14
+      }
+    ],
+    "reactNodes": [
+      {
+        "kind": "slot",
+        "name": "structure.slot",
+        "component": "comp3",
+        "file": "src/client/Main.tsx",
+        "line": 63
+      },
+      {
+        "kind": "slot",
+        "name": "structure.alt",
+        "component": "comp3",
+        "file": "src/client/Main.tsx",
+        "line": 64
+      },
+      {
+        "kind": "node",
+        "component": "comp1",
+        "file": "src/client/Main.tsx",
+        "line": 120
+      },
+      {
+        "kind": "slot",
+        "name": "structure.root",
+        "component": "comp7",
+        "file": "src/client/Toast.tsx",
+        "line": 22
+      }
+    ],
+    "classes": [
+      {
+        "name": "Stepper",
+        "file": "src/client/Main.tsx",
+        "line": 39
+      },
+      {
+        "name": "Counter",
+        "file": "src/client/Main.tsx",
+        "line": 26
+      }
+    ],
+    "shims": [
+      "intl",
+      "temporal",
+      "url"
+    ],
+    "slotSeats": [],
+    "localeNamespaces": [],
+    "applySideEffects": [],
+    "approximations": [
+      {
+        "kind": "css-dropped",
+        "count": 1,
+        "details": [
+          "E:\\mygo-desktop-dsh\\tests\\native-plugin\\fixtures\\structure\\src\\client\\Main.module.css:10: 'overflow-wrap: anywhere' has no IR v0 field; dropped (visual/interaction hint not carried)"
+        ],
+        "packages": [
+          "@mygo-fixture/native-plugin-structure"
+        ],
+        "impact": "layout"
+      }
+    ]
+  },
+  "apply": {
+    "role": "static-replay",
+    "registrations": [
+      {
+        "name": "settings.general.item",
+        "component": "comp1",
+        "id": "structure-main",
+        "file": "src/client/ui.ts",
+        "line": 16
+      },
+      {
+        "name": "shell.overlay",
+        "component": "comp6",
+        "id": "structure-toast",
+        "file": "src/client/ui.ts",
+        "line": 18
+      },
+      {
+        "name": "shell.overlay",
+        "component": "comp7",
+        "id": "structure-root",
+        "file": "src/client/ui.ts",
+        "line": 19
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@mygo-fixture/native-plugin-structure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Structural features: runtime slot replay, custom hooks, initExpr, refs, inline helpers and tag aliases",
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@mygo-fixture/native-plugin-layout-fields",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Layout fields: position/inset/zIndex, breakpoints/media, viewport lengths, display:contents, fragment",
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

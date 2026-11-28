@@ -1,0 +1,79 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-jobs-store-locale",
+    "entry": "logic.js",
+    "root": "r1",
+    "inject": [
+      "jobs",
+      "slots",
+      "locale"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r1",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r2",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r0"
+      ],
+      "events": {
+        "onClick": "h0"
+      }
+    },
+    "r2": {
+      "kind": "element",
+      "tag": "span"
+    }
+  },
+  "slots": [
+    {
+      "name": "conversation.session.panel.section",
+      "component": "comp1",
+      "id": "background-jobs",
+      "order": 300,
+      "store": "createJobsSectionStore",
+      "locale": "job",
+      "inject": [
+        "hooks",
+        "observe"
+      ],
+      "labelExpr": "e0"
+    },
+    {
+      "name": "conversation.session.panel.indicator",
+      "component": "comp2",
+      "id": "background-jobs.running",
+      "order": 20,
+      "locale": "job",
+      "inject": [
+        "hooks"
+      ]
+    }
+  ],
+  "locale": {
+    "job": {
+      "zh": {
+        "list.aria": "后台任务"
+      },
+      "en": {
+        "list.aria": "Background jobs"
+      }
+    }
+  }
+}

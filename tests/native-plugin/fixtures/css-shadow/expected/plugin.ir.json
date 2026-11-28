@@ -1,0 +1,152 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-css-shadow",
+    "entry": "logic.js",
+    "root": "r10"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8
+    },
+    "s1": {
+      "boxShadow": {
+        "x": 0,
+        "y": 1,
+        "blur": 3,
+        "spread": 0.5,
+        "color": "#0000001f"
+      }
+    },
+    "s2": {
+      "boxShadow": {
+        "x": 0,
+        "y": 0,
+        "blur": 0,
+        "spread": 1,
+        "color": "#00000033",
+        "inset": true
+      }
+    },
+    "s3": {
+      "background": "#2c2c2e"
+    },
+    "s4": {
+      "color": "#cfd3d6",
+      "boxShadow": {
+        "x": 0,
+        "y": 0,
+        "blur": 2,
+        "spread": 0,
+        "color": "#cfd3d6"
+      }
+    },
+    "s5": {
+      "boxShadow": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#00000040"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 0,
+          "spread": 1,
+          "color": "#ffffff1f",
+          "inset": true
+        }
+      ]
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r10",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s3",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "text",
+      "expr": "e3"
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s4",
+      "children": [
+        "r6"
+      ]
+    },
+    "r8": {
+      "kind": "text",
+      "expr": "e4"
+    },
+    "r9": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s5",
+      "children": [
+        "r8"
+      ]
+    },
+    "r10": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r3",
+        "r5",
+        "r7",
+        "r9"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1"
+    }
+  ]
+}

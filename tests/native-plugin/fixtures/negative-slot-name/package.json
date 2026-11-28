@@ -1,0 +1,7 @@
+{
+  "name": "@mygo-fixture/native-plugin-negative-slot-name",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dsh": { "client": { "platform": "web" } }
+}

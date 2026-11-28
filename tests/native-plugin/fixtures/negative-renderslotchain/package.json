@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/negative-renderslotchain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Negative: props.renderSlotChain must fail the compile with file:line instead of becoming an owner hostCall",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

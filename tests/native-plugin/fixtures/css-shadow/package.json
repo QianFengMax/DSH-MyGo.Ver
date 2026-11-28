@@ -1,0 +1,8 @@
+{
+  "name": "@mygo-fixture/native-plugin-css-shadow",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic plugin covering box-shadow lowering: outer, inset, none, and the currentColor default",
+  "dsh": { "client": { "platform": "web" } }
+}

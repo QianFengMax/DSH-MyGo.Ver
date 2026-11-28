@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* CSS degrees pass through unchanged: 90deg paints to the right. */
+.horizontal {
+  background-image: linear-gradient(90deg, #ff0000, #0000ff);
+  height: 8px;
+}
+
+/* Keyword directions become degrees: `to bottom` = 180 (also the default angle). */
+.vertical {
+  background: linear-gradient(to bottom, #ff0000, #0000ff);
+  height: 8px;
+}
+
+/* Any angle plus explicit stop positions. */
+.stops {
+  background-image: linear-gradient(45deg, #ff0000 0%, #00ff00 50%, #0000ff 100%);
+  height: 8px;
+}
+
+/* A gradient layer over a background color: IR background + backgroundImage. */
+.overlay {
+  background: linear-gradient(180deg, #00000000, #00000080), var(--dsw-specific-bubble);
+  height: 8px;
+}

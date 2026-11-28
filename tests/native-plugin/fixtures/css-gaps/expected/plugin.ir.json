@@ -1,0 +1,239 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-css-gaps",
+    "entry": "logic.js",
+    "root": "r15",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 8,
+      "padding": {
+        "top": 12,
+        "right": 16,
+        "bottom": 12,
+        "left": 16
+      },
+      "radius": 8,
+      "background": "#2c2c2e",
+      "color": "#f9fafb"
+    },
+    "s1": {
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 500
+    },
+    "s2": {
+      "width": 100,
+      "height": 40,
+      "padding": {
+        "top": 10,
+        "right": 10,
+        "bottom": 10,
+        "left": 10
+      },
+      "border": {
+        "width": 2,
+        "color": "#ffffff1f"
+      }
+    },
+    "s3": {
+      "width": 124,
+      "height": 64,
+      "padding": {
+        "top": 10,
+        "right": 10,
+        "bottom": 10,
+        "left": 10
+      },
+      "border": {
+        "width": 2,
+        "color": "#ffffff1f"
+      }
+    },
+    "s4": {
+      "color": "#cfd3d6",
+      "background": "#cfd3d6",
+      "border": {
+        "width": 1,
+        "color": "#cfd3d6"
+      },
+      "states": {
+        "hover": {
+          "border": {
+            "width": 1,
+            "color": "#cfd3d6"
+          }
+        }
+      }
+    },
+    "s5": {
+      "color": "#adb2b8"
+    },
+    "s6": {
+      "background": "#adb2b8"
+    },
+    "s7": {
+      "fontSize": 14,
+      "padding": {
+        "top": 16,
+        "right": 16,
+        "bottom": 16,
+        "left": 16
+      },
+      "gap": 40,
+      "width": 80,
+      "minWidth": 36,
+      "lineHeight": 20
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r15",
+      "hooks": [
+        {
+          "kind": "state",
+          "slot": 0,
+          "init": false
+        },
+        {
+          "kind": "ref",
+          "slot": 1,
+          "init": {}
+        },
+        {
+          "kind": "ref",
+          "slot": 2,
+          "init": {}
+        }
+      ]
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s6",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s5",
+      "children": [
+        "r3"
+      ]
+    },
+    "r5": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r6": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s4",
+      "children": [
+        "r5"
+      ]
+    },
+    "r7": {
+      "kind": "text",
+      "expr": "e3"
+    },
+    "r8": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s2",
+      "children": [
+        "r7"
+      ]
+    },
+    "r9": {
+      "kind": "text",
+      "expr": "e4"
+    },
+    "r10": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s3",
+      "children": [
+        "r9"
+      ]
+    },
+    "r11": {
+      "kind": "text",
+      "expr": "e5"
+    },
+    "r12": {
+      "kind": "component",
+      "ref": "Button",
+      "props": {
+        "variant": "primary"
+      },
+      "children": [
+        "r11"
+      ],
+      "style": "s7",
+      "events": {
+        "onClick": "h0"
+      }
+    },
+    "r13": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r4",
+        "r6",
+        "r8",
+        "r10",
+        "r12"
+      ]
+    },
+    "r14": {
+      "kind": "conditional",
+      "expr": "e6",
+      "children": [
+        "r13"
+      ]
+    },
+    "r15": {
+      "kind": "conditional",
+      "expr": "e7",
+      "children": [
+        "r14"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1",
+      "id": "css-gaps"
+    }
+  ]
+}

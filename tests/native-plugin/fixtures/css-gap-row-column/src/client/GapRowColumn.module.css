@@ -1,0 +1,21 @@
+/* `gap: row column` sets both axes (IR rowGap/columnGap). */
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 12px;
+}
+
+/* A single gap followed by a row-gap longhand: gap sets both axes, row-gap overrides the row. */
+.override {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  row-gap: 12px;
+}
+
+/* A single-axis gap: only the column moves. */
+.single {
+  display: flex;
+  column-gap: 7px;
+}

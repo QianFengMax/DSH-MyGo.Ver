@@ -1,0 +1,43 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/np-schema-parity",
+    "entry": "logic.js",
+    "root": "r0",
+    "inject": ["slots", "locale", "remote", "remote.actionCards"]
+  },
+  "styles": {},
+  "components": {
+    "comp1": { "render": "r0", "hooks": [] },
+    "comp2": { "render": "r4", "hooks": [] }
+  },
+  "nodes": {
+    "r0": { "kind": "element", "tag": "div", "children": ["r1", "r2"] },
+    "r1": { "kind": "slot", "name": "conversation.hero.frame", "entryKey": "home", "children": ["r3"] },
+    "r2": { "kind": "slot", "name": "conversation.chat.turnTail" },
+    "r3": { "kind": "text", "value": "owner content" },
+    "r4": { "kind": "children" }
+  },
+  "locale": {
+    "sidebarRight": {
+      "zh": { "tabs": "标签页" },
+      "en": { "tabs": "Tabs {count}" }
+    },
+    "flat": { "only": "单语言" }
+  },
+  "slots": [
+    {
+      "name": "rightbar.session",
+      "component": "comp1",
+      "locale": "sidebarRight",
+      "store": "createSidebarRightStore",
+      "inject": ["sessionId", "closeTab"],
+      "children": {
+        "sidebar.right.pane.tab": { "kind": "keyed", "scope": "session", "inject": ["hooks"] }
+      }
+    },
+    { "name": "contextMenu.icon", "component": "comp1", "key": "sidebar.close" },
+    { "name": "conversation.composer", "component": "comp1", "select": "s0", "priority": 10 },
+    { "name": "settings.general.item", "component": "comp1", "labelExpr": "e1", "order": 30 }
+  ]
+}

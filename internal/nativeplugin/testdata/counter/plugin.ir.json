@@ -1,0 +1,59 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@deepseek-ai/dsh-client-ui-counter",
+    "entry": "logic.js",
+    "root": "r0"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 10,
+      "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
+      "background": "#1f1f22",
+      "radius": 10,
+      "states": { "hover": { "background": "#28282b" } }
+    },
+    "s1": { "fontSize": 14, "lineHeight": 20, "color": "#e8e8ea", "fontWeight": 500 },
+    "s2": {
+      "padding": { "top": 6, "right": 12, "bottom": 6, "left": 12 },
+      "radius": 6,
+      "background": "#2b6cb0",
+      "cursor": "pointer",
+      "states": {
+        "hover": { "background": "#2f7ecb" },
+        "focus": { "border": { "width": 1, "color": "#7fb2ff" } },
+        "disabled": { "opacity": 0.5 }
+      }
+    },
+    "s3": { "fontSize": 12, "lineHeight": 16, "color": "#9a9aa2" },
+    "s4": { "display": "flex", "flexDirection": "row", "alignItems": "center", "gap": 6 },
+    "s5": { "width": 16, "height": 16 }
+  },
+  "components": {
+    "comp0": { "render": "r0", "hooks": [{ "kind": "state", "slot": 0, "init": 0 }] },
+    "comp1": { "render": "r20", "hooks": [] }
+  },
+  "nodes": {
+    "r0": { "kind": "element", "tag": "div", "style": "s0", "children": ["r1", "r2", "r5", "r7", "r8", "r11", "r13", "r14"] },
+    "r1": { "kind": "text", "value": "计数器", "style": "s1" },
+    "r2": { "kind": "element", "tag": "div", "style": "s4", "children": ["r3", "r4"] },
+    "r3": { "kind": "text", "expr": "e1", "style": "s1" },
+    "r4": { "kind": "text", "value": "次", "style": "s3" },
+    "r5": { "kind": "element", "tag": "button", "style": "s2", "children": ["r6"], "events": { "onClick": "h1", "onPointerEnter": "h4", "onKeyDown": "h5", "onFocus": "h6", "onBlur": "h7" } },
+    "r6": { "kind": "text", "value": "加一" },
+    "r7": { "kind": "conditional", "expr": "e2", "children": ["r9", "r10"] },
+    "r8": { "kind": "list", "expr": "l1", "children": ["r12"], "item": "item", "index": "index" },
+    "r9": { "kind": "text", "value": "偶数", "style": "s3" },
+    "r10": { "kind": "text", "value": "奇数", "style": "s3" },
+    "r11": { "kind": "svgUse", "icon": "chevron-down", "style": "s5" },
+    "r12": { "kind": "text", "expr": "e3", "style": "s3" },
+    "r13": { "kind": "component", "ref": "comp1" },
+    "r14": { "kind": "element", "tag": "input", "style": "s3", "props": { "placeholder": "备注", "aria-label": "备注", "value": { "expr": "e4" } }, "events": { "onChange": "h2" } },
+    "r20": { "kind": "text", "value": "子组件已挂载", "style": "s3" }
+  },
+  "slots": [
+    { "name": "settings.general.section", "component": "comp0", "title": "计数器", "order": 40 }
+  ]
+}

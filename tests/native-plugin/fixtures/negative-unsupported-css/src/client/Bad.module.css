@@ -1,0 +1,6 @@
+.card {
+  padding: 8px;
+  /* Sticky positioning has no runtime mapping (no scroll-container anchoring). */
+  position: sticky;
+  top: 0;
+}

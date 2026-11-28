@@ -1,0 +1,10 @@
+{
+  "name": "@mygo-fixture/ui-session-area",
+  "version": "0.0.0",
+  "type": "module",
+  "dsh": {
+    "client": {
+      "entry": "src/client/index.tsx"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/negative-contextmenus-apply",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Negative: ctx.contextMenus.register inside ctx.effect must fail the compile with file:line",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

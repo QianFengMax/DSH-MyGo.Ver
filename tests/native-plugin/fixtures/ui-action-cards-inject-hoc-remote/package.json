@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-action-cards-inject-hoc-remote",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-action-cards shape: ctx.slots.inject wrappers, the markdown-fence hoc layer with a static key, a remote-backed inject face and the settings row",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

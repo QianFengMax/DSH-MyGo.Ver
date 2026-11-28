@@ -1,0 +1,46 @@
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  z-index: 2;
+}
+
+.fluid {
+  width: 50vw;
+  height: calc(10vh + 4px);
+  max-width: min(90vw, 800px);
+  flex-basis: clamp(40px, 20vw, 120px);
+}
+
+.box {
+  padding: 4px;
+}
+
+@media (max-width: 767px) {
+  .box {
+    padding: 8px;
+  }
+}
+
+.contents {
+  display: contents;
+  color: #112233;
+}
+
+.inner {
+  color: #aabbcc;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.subtitle {
+  font-weight: 400;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/native-plugin-css-gaps",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic plugin covering box-sizing, currentColor, em/rem/ch, two-value gap and useCallback lowering",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

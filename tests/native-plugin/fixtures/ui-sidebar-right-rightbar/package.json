@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-sidebar-right-rightbar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-sidebar-right shape: the rightbar root and its Session-bound rightbar.session seat, the two contextMenu keyed rows and the keyed tab seats",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

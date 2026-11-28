@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.0",
+    "name":  "@mygo-fixture/native-plugin-negative-gradient-radial",
+    "dsh":  {
+                "client":  {
+                               "platform":  "web"
+                           }
+            },
+    "description":  "A radial gradient: IR v0 carries linear gradients only",
+    "type":  "module",
+    "private":  true
+}

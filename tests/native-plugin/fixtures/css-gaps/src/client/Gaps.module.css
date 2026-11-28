@@ -1,0 +1,64 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  /* Two values are accepted when row and column agree (IR v0 has one gap). */
+  gap: 8px 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--dsw-specific-bubble);
+  color: var(--dsw-alias-label-primary);
+}
+
+.title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* border-box is the native default: the declared size is the border box already. */
+.boxed {
+  box-sizing: border-box;
+  width: 100px;
+  height: 40px;
+  padding: 10px;
+  border: 2px solid var(--dsw-alias-border-l2);
+}
+
+/* content-box: IR carries border-box sizes, so 100x40 becomes 124x64. */
+.content {
+  box-sizing: content-box;
+  width: 100px;
+  height: 40px;
+  padding: 10px;
+  border: 2px solid var(--dsw-alias-border-l2);
+}
+
+/* currentColor inside the same block resolves to that block's own color. */
+.tint {
+  color: var(--dsw-alias-label-secondary);
+  background-color: currentColor;
+  border: 1px solid currentColor;
+}
+
+.tint:hover {
+  border-color: currentColor;
+}
+
+/* currentColor inherits the parent class's color through the IR tree. */
+.owner {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.child {
+  background: currentColor;
+}
+
+/* Relative units at the 16px root: 14px text, 16px padding, 80px width, 40px gap, 36px min width. */
+.action {
+  font-size: 0.875rem;
+  padding: 1em;
+  gap: 2.5em;
+  width: 10ch;
+  min-width: calc(2rem + 4px);
+  line-height: 1.25em;
+}

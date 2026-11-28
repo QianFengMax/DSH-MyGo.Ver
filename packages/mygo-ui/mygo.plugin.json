@@ -1,0 +1,10 @@
+{
+  "id": "com.dsh.mygo.ui.mygo-ui",
+  "name": "MyGo-UI",
+  "version": "0.1.0",
+  "kind": "ui",
+  "description": "DSH-MyGo 的默认界面：按安装版布局与文案原样复刻官方页面。",
+  "entry": "packages/mygo-ui",
+  "slots": ["settings.section"],
+  "capabilities": ["settings.sections", "schedules", "plugins", "account", "conversation", "shortcuts.register"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-workspace-domains",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The main/workspace/deliverables domains: keyed main panel, session-maybe main.conversation, keyed workspace.toast, the picker directory flow and the two delivery action lists",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

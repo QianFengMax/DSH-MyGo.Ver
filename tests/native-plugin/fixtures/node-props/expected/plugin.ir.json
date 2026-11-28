@@ -1,0 +1,62 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-node-props",
+    "entry": "logic.js",
+    "root": "r2"
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r2",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "span",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "component",
+      "ref": "SettingsValueField",
+      "props": {
+        "id": "node-props-demo",
+        "label": {
+          "expr": "e0"
+        },
+        "text": "",
+        "overridden": false,
+        "invalid": false,
+        "overriddenLabel": "override",
+        "resetLabel": "reset",
+        "invalidLabel": "invalid",
+        "disabled": false,
+        "help": {
+          "label": {
+            "expr": "e1"
+          },
+          "content": {
+            "node": "r1"
+          }
+        }
+      },
+      "events": {
+        "onChange": "h0"
+      }
+    }
+  },
+  "slots": [
+    {
+      "name": "node.props.demo",
+      "component": "comp1"
+    }
+  ]
+}

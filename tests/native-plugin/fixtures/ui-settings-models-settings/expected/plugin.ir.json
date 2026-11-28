@@ -1,0 +1,118 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-settings-models-settings",
+    "entry": "logic.js",
+    "root": "r1",
+    "inject": [
+      "slots",
+      "locale"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r1",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r2",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r3",
+      "hooks": []
+    },
+    "comp4": {
+      "render": "r5",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e2"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "p",
+      "children": [
+        "r4"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.section",
+      "component": "comp1",
+      "id": "models",
+      "order": 20,
+      "children": {
+        "settings.models.provider-card": {
+          "kind": "keyed",
+          "scope": "root"
+        },
+        "settings.models.footer": {
+          "kind": "list",
+          "scope": "root"
+        }
+      },
+      "locale": "settings.models",
+      "labelExpr": "e0"
+    },
+    {
+      "name": "settings.onboarding",
+      "component": "comp2",
+      "id": "models.onboarding",
+      "order": 10,
+      "locale": "settings.models"
+    },
+    {
+      "name": "settings.models.provider-card",
+      "component": "comp3",
+      "id": "models.deepseek",
+      "key": "deepseek",
+      "priority": 0
+    },
+    {
+      "name": "settings.models.footer",
+      "component": "comp4",
+      "id": "models.footer",
+      "order": 90,
+      "locale": "settings.models"
+    }
+  ],
+  "locale": {
+    "settings.models": {
+      "zh": {
+        "section": "模型",
+        "onboarding": "选择模型",
+        "footer": "模型设置"
+      },
+      "en": {
+        "section": "Models",
+        "onboarding": "Choose a model",
+        "footer": "Model settings"
+      }
+    }
+  }
+}

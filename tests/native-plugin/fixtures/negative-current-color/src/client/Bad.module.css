@@ -1,0 +1,12 @@
+.primary {
+  color: var(--dsw-alias-label-primary);
+}
+
+.secondary {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Used under two ancestors with different colors: one style entry cannot carry both. */
+.shared {
+  background: currentColor;
+}

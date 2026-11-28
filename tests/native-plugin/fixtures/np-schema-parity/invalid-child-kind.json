@@ -1,0 +1,14 @@
+{
+  "version": 0,
+  "plugin": { "name": "@mygo-fixture/np-schema-parity-bad", "entry": "logic.js", "root": "r0" },
+  "styles": {},
+  "components": { "comp1": { "render": "r0", "hooks": [] } },
+  "nodes": { "r0": { "kind": "element", "tag": "div" } },
+  "slots": [
+    {
+      "name": "rightbar",
+      "component": "comp1",
+      "children": { "rightbar.session": { "kind": "grid", "scope": "session" } }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-sidebar-right-rightbar",
+    "entry": "logic.js",
+    "root": "r0",
+    "inject": [
+      "slots",
+      "locale",
+      "layout",
+      "shortcuts",
+      "contextMenus"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r0",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r1",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r3",
+      "hooks": []
+    },
+    "comp4": {
+      "render": "r5",
+      "hooks": []
+    },
+    "comp5": {
+      "render": "r6",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "element",
+      "tag": "span"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r2": {
+      "kind": "children"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "element",
+      "tag": "div"
+    }
+  },
+  "slots": [
+    {
+      "name": "contextMenu.icon",
+      "component": "comp1",
+      "key": "sidebar.close"
+    },
+    {
+      "name": "contextMenu.content",
+      "component": "comp2",
+      "key": "tab",
+      "children": {
+        "sidebar.right.tab.menu.item": {
+          "kind": "list",
+          "scope": "session"
+        }
+      }
+    },
+    {
+      "name": "rightbar",
+      "component": "comp3",
+      "children": {
+        "rightbar.session": {
+          "kind": "single",
+          "scope": "session"
+        }
+      },
+      "inject": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "rightbar.session",
+      "component": "comp4",
+      "children": {
+        "sidebar.right.pane.tab": {
+          "kind": "keyed",
+          "scope": "session",
+          "inject": [
+            "hooks"
+          ]
+        },
+        "sidebar.right.pane.tab.title": {
+          "kind": "keyed",
+          "scope": "session"
+        }
+      },
+      "store": "store",
+      "locale": "sidebarRight",
+      "inject": [
+        "sessionId",
+        "closeTab"
+      ]
+    },
+    {
+      "name": "sidebar.right.pane.tab",
+      "component": "comp5",
+      "key": "file",
+      "locale": "sidebarRight",
+      "labelExpr": "e1"
+    }
+  ],
+  "locale": {
+    "sidebarRight": {
+      "zh": {
+        "tabs": "标签页"
+      },
+      "en": {
+        "tabs": "Tabs"
+      }
+    }
+  }
+}

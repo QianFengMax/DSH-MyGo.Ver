@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/ui-brand-official-hoc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal ui-brand-official shape: the home hero hoc frame (conversation.hero.frame) plus the two sidebar brand single seats, registered through ctx.slots.inject",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

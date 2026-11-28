@@ -1,0 +1,224 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/native-plugin-layout-fields",
+    "entry": "logic.js",
+    "root": "r15"
+  },
+  "styles": {
+    "s0": {
+      "position": {
+        "kind": "relative"
+      },
+      "display": "flex",
+      "flexDirection": "column"
+    },
+    "s1": {
+      "position": {
+        "kind": "absolute",
+        "inset": {
+          "top": 4,
+          "right": 8
+        },
+        "zIndex": 2
+      }
+    },
+    "s2": {
+      "width": {
+        "kind": "vw",
+        "value": 50
+      },
+      "height": {
+        "kind": "calc",
+        "op": "add",
+        "terms": [
+          {
+            "kind": "vh",
+            "value": 10
+          },
+          4
+        ]
+      },
+      "maxWidth": {
+        "kind": "min",
+        "terms": [
+          {
+            "kind": "vw",
+            "value": 90
+          },
+          800
+        ]
+      },
+      "flexBasis": {
+        "kind": "clamp",
+        "min": 40,
+        "value": {
+          "kind": "vw",
+          "value": 20
+        },
+        "max": 120
+      }
+    },
+    "s3": {
+      "padding": {
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "left": 4
+      },
+      "media": {
+        "w767": {
+          "padding": {
+            "top": 8,
+            "right": 8,
+            "bottom": 8,
+            "left": 8
+          }
+        }
+      }
+    },
+    "s4": {
+      "display": "contents",
+      "color": "#112233"
+    },
+    "s5": {
+      "color": "#aabbcc"
+    },
+    "s6": {
+      "fontWeight": 500
+    },
+    "s7": {
+      "fontWeight": 400
+    },
+    "s8": {
+      "color": "#aabbcc"
+    },
+    "s9": {
+      "display": "contents"
+    }
+  },
+  "components": {
+    "comp2": {
+      "render": "r13",
+      "hooks": []
+    },
+    "comp1": {
+      "render": "r15",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "value": "badge"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s1",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "text",
+      "value": "fluid"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s2",
+      "children": [
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "text",
+      "value": "box"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s3",
+      "children": [
+        "r4"
+      ]
+    },
+    "r6": {
+      "kind": "text",
+      "value": "inner"
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s8",
+      "children": [
+        "r6"
+      ]
+    },
+    "r8": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s9",
+      "children": [
+        "r7"
+      ]
+    },
+    "r9": {
+      "kind": "text",
+      "value": "title"
+    },
+    "r10": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s6",
+      "children": [
+        "r9"
+      ]
+    },
+    "r11": {
+      "kind": "text",
+      "value": "subtitle"
+    },
+    "r12": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s7",
+      "children": [
+        "r11"
+      ]
+    },
+    "r13": {
+      "kind": "fragment",
+      "children": [
+        "r10",
+        "r12"
+      ]
+    },
+    "r14": {
+      "kind": "component",
+      "ref": "comp2"
+    },
+    "r15": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r3",
+        "r5",
+        "r8",
+        "r14"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "layout.demo",
+      "component": "comp1"
+    }
+  ],
+  "breakpoints": {
+    "w767": 767
+  }
+}

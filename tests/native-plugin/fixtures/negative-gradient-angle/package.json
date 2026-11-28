@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.0",
+    "name":  "@mygo-fixture/native-plugin-negative-gradient-angle",
+    "dsh":  {
+                "client":  {
+                               "platform":  "web"
+                           }
+            },
+    "description":  "A gradient corner direction that needs the box size",
+    "type":  "module",
+    "private":  true
+}

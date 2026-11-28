@@ -1,0 +1,12 @@
+{
+  "name": "@mygo-fixture/ui-session-keyed-audit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

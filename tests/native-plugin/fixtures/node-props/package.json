@@ -1,0 +1,8 @@
+{
+  "name": "@mygo-fixture/native-plugin-node-props",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recursive node props on native primitive components",
+  "dsh": { "client": { "platform": "web" } }
+}

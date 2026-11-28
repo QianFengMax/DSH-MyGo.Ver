@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "scope": "formal regression test install patch only",
+  "manifestTarget": "internal/nativeplugin/testdata/formal-regression-provenance.json",
+  "patchTargetCount": 24,
+  "testFileCount": 3,
+  "testdataFileCount": 20,
+  "hashAlgorithm": "SHA-256",
+  "sourceScan": "only listed inputs; no workspace-wide fingerprint scan",
+  "files": [
+    {
+      "installTarget": "internal/nativeplugin/logger_regression_test.go",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/logger_regression_test.go",
+      "origin": "cache/public7-logger/public7_logger_test.go",
+      "role": "regression-test-source",
+      "sourceSHA256": "f38ef7609a635f06c53ffc23d955b7d102e32f0e3b40fdebf51dc81f96fc7933",
+      "fixtureSHA256": "ac0b3e48a1de877afd25d96de905d7a9aa656a3692d3976e4dc3a21805d42229",
+      "bytes": 7632
+    },
+    {
+      "installTarget": "internal/nativeplugin/vm_timers_regression_test.go",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/vm_timers_regression_test.go",
+      "origin": "cache/public7-timers/vm_timers_test.go",
+      "role": "regression-test-source",
+      "sourceSHA256": "6a240ba54bd4386e8c499f1de50b9dffbb81f3b2b9ad2b4b3eb5389c52390044",
+      "fixtureSHA256": "626bba4eacfc11c18e9094a6aad270453eaf06b8efe7aa9f76607c8202076207",
+      "bytes": 6921
+    },
+    {
+      "installTarget": "native_modules_public_test.go",
+      "cacheFixture": ".cache/public7-formal-tests/main/native_modules_public_test.go",
+      "origin": "cache/public7-modules/native_modules_public_test.go",
+      "role": "regression-test-source",
+      "sourceSHA256": "cd00fbb02fe16ce9ef9ba0e1f5a5650d2568c061f75247893e931fcdd4c9745e",
+      "fixtureSHA256": "2effbcc7b6b4c04a92e8ae5e7473bc65b053e1c1a95696f9308c9e3d5cb28336",
+      "bytes": 22426
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/public7-logger/sdk-oracle.mjs",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/public7-logger/sdk-oracle.mjs",
+      "origin": "cache/public7-logger/sdk-oracle.mjs",
+      "role": "SDK-oracle-harness",
+      "sourceSHA256": "f795ad85eb9815cba66301d12006f128ed026ec7fe1eb01e41821de5622059b4",
+      "fixtureSHA256": "f795ad85eb9815cba66301d12006f128ed026ec7fe1eb01e41821de5622059b4",
+      "bytes": 751
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/public7-logger/logger-cases.json",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/public7-logger/logger-cases.json",
+      "origin": "cache/public7-logger/logger-cases.json",
+      "role": "public-logger-cases",
+      "sourceSHA256": "dc226f3d675c107c163a410261c72525744daf58567eb35e1639170dbf846a5d",
+      "fixtureSHA256": "dc226f3d675c107c163a410261c72525744daf58567eb35e1639170dbf846a5d",
+      "bytes": 1498
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/public7-logger/LICENSE",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/public7-logger/LICENSE",
+      "origin": "upstream/LICENSE",
+      "role": "license-copy",
+      "sourceSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "fixtureSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "bytes": 1065
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/public7-logger/client/hmr/src/client/index.ts",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/public7-logger/client/hmr/src/client/index.ts",
+      "origin": "upstream/packages/client/hmr/src/client/index.ts",
+      "role": "original-consumer-source",
+      "sourceSHA256": "7ca53f644e0aa505d6e5ee81bbbcf017ab8375ab1d646d61875f3273b2371916",
+      "fixtureSHA256": "7ca53f644e0aa505d6e5ee81bbbcf017ab8375ab1d646d61875f3273b2371916",
+      "bytes": 5506,
+      "license": "internal/nativeplugin/testdata/public7-logger/LICENSE"
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/public7-logger/client/ui-trajectory/src/client/index.ts",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/public7-logger/client/ui-trajectory/src/client/index.ts",
+      "origin": "upstream/packages/client/ui-trajectory/src/client/index.ts",
+      "role": "original-consumer-source",
+      "sourceSHA256": "1835d689464f30fc45f05c89ef620b3b7709c09a2ab2c5ec13e5b8b65c242ff1",
+      "fixtureSHA256": "1835d689464f30fc45f05c89ef620b3b7709c09a2ab2c5ec13e5b8b65c242ff1",
+      "bytes": 5588,
+      "license": "internal/nativeplugin/testdata/public7-logger/LICENSE"
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications/source/LICENSE",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications/source/LICENSE",
+      "origin": "upstream/LICENSE",
+      "role": "license-copy",
+      "sourceSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "fixtureSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "bytes": 1065
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications/source/index.ts",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications/source/index.ts",
+      "origin": "upstream/packages/client/ui-account-notifications/src/client/index.ts",
+      "role": "original-consumer-source",
+      "sourceSHA256": "ec85738be6e46043bb748331ac78d13ffa155f25818c246125c33533d6713c8a",
+      "fixtureSHA256": "ec85738be6e46043bb748331ac78d13ffa155f25818c246125c33533d6713c8a",
+      "bytes": 3981,
+      "license": "internal/nativeplugin/testdata/original-notifications/source/LICENSE"
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications/source/notification-controller.ts",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications/source/notification-controller.ts",
+      "origin": "upstream/packages/client/ui-account-notifications/src/client/notification-controller.ts",
+      "role": "original-source-controller",
+      "sourceSHA256": "934165cebe48293b1df130ac4ba0288b4743ac1f66e4154ac6ac4fc4eb3734b6",
+      "fixtureSHA256": "934165cebe48293b1df130ac4ba0288b4743ac1f66e4154ac6ac4fc4eb3734b6",
+      "bytes": 11471,
+      "license": "internal/nativeplugin/testdata/original-notifications/source/LICENSE"
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications/source/locales.ts",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications/source/locales.ts",
+      "origin": "upstream/packages/client/ui-account-notifications/src/client/locales.ts",
+      "role": "original-generated-helper-source",
+      "sourceSHA256": "a8a7d724f6df80fd5397d7a7dbc78fe8aac06189c475f936b0972cf76e82fe2e",
+      "fixtureSHA256": "a8a7d724f6df80fd5397d7a7dbc78fe8aac06189c475f936b0972cf76e82fe2e",
+      "bytes": 776,
+      "license": "internal/nativeplugin/testdata/original-notifications/source/LICENSE"
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications.js",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications.js",
+      "origin": "cache/public7-account-projection/original-notifications.js",
+      "role": "compiled-original-consumer-fixture",
+      "sourceSHA256": "605150a48aac3b4ee813f2512559fbbe0cff5b27f650ef93c6d39591bb8e4ed8",
+      "fixtureSHA256": "605150a48aac3b4ee813f2512559fbbe0cff5b27f650ef93c6d39591bb8e4ed8",
+      "bytes": 27075,
+      "license": "internal/nativeplugin/testdata/original-notifications/source/LICENSE",
+      "derivedFrom": [
+        "upstream/packages/client/ui-account-notifications/src/client/index.ts",
+        "upstream/packages/client/ui-account-notifications/src/client/notification-controller.ts",
+        "upstream/packages/client/ui-account-notifications/src/client/locales.ts"
+      ]
+    },
+    {
+      "installTarget": "internal/nativeplugin/testdata/original-notifications.ir.json",
+      "cacheFixture": ".cache/public7-formal-tests/nativeplugin/testdata/original-notifications.ir.json",
+      "origin": "cache/public7-account-projection/original-notifications.ir.json",
+      "role": "compiled-original-consumer-IR-fixture",
+      "sourceSHA256": "a92891f5332bcaa2748d10422309276b64bba88ef61a8cd067c9b4dce877d429",
+      "fixtureSHA256": "a92891f5332bcaa2748d10422309276b64bba88ef61a8cd067c9b4dce877d429",
+      "bytes": 449,
+      "license": "internal/nativeplugin/testdata/original-notifications/source/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/dsh-client-modules/lib/index.js",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/dsh-client-modules/lib/index.js",
+      "origin": "sdk/node_modules/@deepseek-ai/dsh-client-modules/lib/index.js",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "a2a33e32f13fdc9598b4751c4c22fb72789190bf5ba7337cd5a3d0cb4b4417ec",
+      "fixtureSHA256": "a2a33e32f13fdc9598b4751c4c22fb72789190bf5ba7337cd5a3d0cb4b4417ec",
+      "bytes": 42376,
+      "license": "testdata/sdk/dsh-client-modules/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/dsh-client-modules/LICENSE",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/dsh-client-modules/LICENSE",
+      "origin": "sdk/node_modules/@deepseek-ai/dsh-client-modules/LICENSE",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "fixtureSHA256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "bytes": 1065
+    },
+    {
+      "installTarget": "testdata/sdk/dsh-client-modules/package.json",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/dsh-client-modules/package.json",
+      "origin": "sdk/node_modules/@deepseek-ai/dsh-client-modules/package.json",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "5366ab000507862b9e4940341f1fce0e2f8bcfae5c44cadb95aebbfbca60e809",
+      "fixtureSHA256": "5366ab000507862b9e4940341f1fce0e2f8bcfae5c44cadb95aebbfbca60e809",
+      "bytes": 1611,
+      "license": "testdata/sdk/dsh-client-modules/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/cordis/lib/index.js",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cordis/lib/index.js",
+      "origin": "sdk/node_modules/@deepseek-ai/cordis/lib/index.js",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "6a9394c0877ff45218818c6e815edd038f8057e1a1deb390a8d43ec81c57691e",
+      "fixtureSHA256": "6a9394c0877ff45218818c6e815edd038f8057e1a1deb390a8d43ec81c57691e",
+      "bytes": 60361,
+      "license": "testdata/sdk/cordis/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/cordis/LICENSE",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cordis/LICENSE",
+      "origin": "sdk/node_modules/@deepseek-ai/cordis/LICENSE",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7",
+      "fixtureSHA256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7",
+      "bytes": 1071
+    },
+    {
+      "installTarget": "testdata/sdk/cordis/package.json",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cordis/package.json",
+      "origin": "sdk/node_modules/@deepseek-ai/cordis/package.json",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "b73831b926b16cbd684aa1b277461e7800a2b35e2dd351ad3c2c8c0db158589d",
+      "fixtureSHA256": "b73831b926b16cbd684aa1b277461e7800a2b35e2dd351ad3c2c8c0db158589d",
+      "bytes": 1242,
+      "license": "testdata/sdk/cordis/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/cosmokit/lib/index.js",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cosmokit/lib/index.js",
+      "origin": "sdk/node_modules/@deepseek-ai/cosmokit/lib/index.js",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "ba44c0871656e4c7cac2c3c8a2ff644e0d2eb9d6bda7f6355866d686d513268e",
+      "fixtureSHA256": "ba44c0871656e4c7cac2c3c8a2ff644e0d2eb9d6bda7f6355866d686d513268e",
+      "bytes": 17160,
+      "license": "testdata/sdk/cosmokit/LICENSE"
+    },
+    {
+      "installTarget": "testdata/sdk/cosmokit/LICENSE",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cosmokit/LICENSE",
+      "origin": "sdk/node_modules/@deepseek-ai/cosmokit/LICENSE",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7",
+      "fixtureSHA256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7",
+      "bytes": 1071
+    },
+    {
+      "installTarget": "testdata/sdk/cosmokit/package.json",
+      "cacheFixture": ".cache/public7-formal-tests/main/testdata/sdk/cosmokit/package.json",
+      "origin": "sdk/node_modules/@deepseek-ai/cosmokit/package.json",
+      "role": "installed-SDK-source-fixture",
+      "sourceSHA256": "70ef4acbb6f4186b9fd24d1e7f32457112179767cf42de849bf00ef7f63b0467",
+      "fixtureSHA256": "70ef4acbb6f4186b9fd24d1e7f32457112179767cf42de849bf00ef7f63b0467",
+      "bytes": 739,
+      "license": "testdata/sdk/cosmokit/LICENSE"
+    }
+  ]
+}

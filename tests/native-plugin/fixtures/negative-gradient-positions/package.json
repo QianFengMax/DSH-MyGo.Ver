@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.0",
+    "name":  "@mygo-fixture/native-plugin-negative-gradient-positions",
+    "dsh":  {
+                "client":  {
+                               "platform":  "web"
+                           }
+            },
+    "description":  "Gradient stops whose positions decrease",
+    "type":  "module",
+    "private":  true
+}

@@ -1,0 +1,39 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-approval-chain",
+    "entry": "logic.js",
+    "root": "r1",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r1",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r0"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "conversation.composer",
+      "component": "comp1",
+      "priority": 10,
+      "select": "s0"
+    }
+  ]
+}

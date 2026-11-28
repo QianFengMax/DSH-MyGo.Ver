@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1146px; height: 717px; overflow: hidden; }
+  body {
+    background: #07080a;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    color: #f2f4f8;
+    position: relative;
+  }
+  .glow {
+    position: absolute; width: 860px; height: 860px; right: -190px; top: -220px;
+    background: radial-gradient(circle, rgba(77,107,254,.40) 0%, rgba(77,107,254,.09) 44%, rgba(7,8,10,0) 68%);
+  }
+  .glow2 {
+    position: absolute; width: 640px; height: 640px; left: -280px; bottom: -400px;
+    background: radial-gradient(circle, rgba(77,107,254,.18) 0%, rgba(7,8,10,0) 70%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.026) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(115deg, #000 0%, transparent 60%);
+  }
+
+  .content {
+    position: absolute; left: 64px; top: 56px; bottom: 52px; width: 528px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; letter-spacing: .04em; color: #dfe4ef; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: #4d6bfe; box-shadow: 0 0 16px #4d6bfe; }
+  .brand .sep { width: 1px; height: 15px; background: rgba(255,255,255,.18); }
+  .brand .muted { font-weight: 400; color: #7c8599; font-size: 16px; letter-spacing: .02em; }
+
+  .eyebrow { font-size: 23px; color: #9aa3b9; letter-spacing: .05em; font-weight: 500; }
+  h1 { margin-top: 14px; font-weight: 800; letter-spacing: -.03em; }
+  h1 .en { display: block; font-size: 58px; line-height: 1.1; color: #ffffff; white-space: nowrap; }
+  h1 .cn { display: block; margin-top: 4px; font-size: 90px; line-height: 1.04; color: #5b7bff; text-shadow: 0 0 48px rgba(77,107,254,.45); letter-spacing: .02em; }
+
+  .bottom .chips { display: flex; gap: 10px; }
+  .chip {
+    font-size: 17px; color: #c0c7d8; padding: 9px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.04);
+  }
+  .foot { margin-top: 18px; font-size: 18px; color: #7f88a2; letter-spacing: .01em; }
+  .foot b { color: #ccd4e8; font-weight: 600; }
+
+  .window {
+    position: absolute; right: -70px; top: 118px; width: 620px; height: 556px;
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 44px 96px rgba(0,0,0,.78), 0 0 0 1px rgba(0,0,0,.55);
+    background: #101114;
+  }
+  .window img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 0%; display: block; }
+  .window::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(7,8,10,.35) 0%, rgba(7,8,10,0) 12%),
+                linear-gradient(0deg, rgba(7,8,10,.45) 0%, rgba(7,8,10,0) 20%);
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="glow2"></div>
+  <div class="grid"></div>
+
+  <div class="window"><img src="shot-session.png" alt=""></div>
+
+  <div class="content">
+    <div class="brand"><span class="dot"></span>DSH-MyGo<span class="sep"></span><span class="muted">Windows 桌面端</span></div>
+    <div class="middle">
+      <div class="eyebrow">我用 Go 重写了一个</div>
+      <h1><span class="en">DeepSeek Agent</span><span class="cn">桌面端</span></h1>
+    </div>
+    <div class="bottom">
+      <div class="chips"><span class="chip">智能体团队</span><span class="chip">定时任务</span><span class="chip">内置终端</span></div>
+      <div class="foot">不是 Electron 套壳 · <b>原生绘制</b></div>
+    </div>
+  </div>
+</body>
+</html>

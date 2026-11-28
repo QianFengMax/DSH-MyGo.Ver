@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/native-plugin-ir-features",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic input plugin exercising every IR v0 node kind and lowering rule the compiler supports",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

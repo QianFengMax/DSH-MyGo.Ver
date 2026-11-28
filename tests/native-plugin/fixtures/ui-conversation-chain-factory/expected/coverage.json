@@ -1,0 +1,308 @@
+{
+  "plugin": "@mygo-fixture/ui-conversation-chain-factory",
+  "theme": "dark",
+  "supported": {
+    "tags": [
+      "div",
+      "span",
+      "button",
+      "input",
+      "label",
+      "a",
+      "ul",
+      "li",
+      "p",
+      "h1",
+      "h2",
+      "h3",
+      "svg",
+      "path",
+      "use",
+      "img",
+      "textarea",
+      "select",
+      "option"
+    ],
+    "cssProperties": [
+      "display",
+      "flex-direction",
+      "align-items",
+      "align-self",
+      "justify-content",
+      "flex-wrap",
+      "gap (one value, or row/column values via gap/rowGap/columnGap)",
+      "padding",
+      "padding-top",
+      "padding-right",
+      "padding-bottom",
+      "padding-left",
+      "padding-block",
+      "padding-inline",
+      "margin",
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+      "margin-block",
+      "margin-inline",
+      "width",
+      "height",
+      "min-width",
+      "min-height",
+      "max-width",
+      "max-height",
+      "box-sizing (border-box is the native default; content-box sizes are converted)",
+      "flex",
+      "flex-grow",
+      "flex-shrink",
+      "flex-basis",
+      "border",
+      "border-top",
+      "border-right",
+      "border-bottom",
+      "border-left",
+      "border-width",
+      "border-color",
+      "border-style",
+      "border-{top,right,bottom,left}-{width,color}",
+      "border-radius",
+      "background",
+      "background-color",
+      "color",
+      "currentColor (resolved to the inherited color)",
+      "background-image linear-gradient(...) (CSS angle + 2..32 stops, over a background color)",
+      "box-shadow (one layer, outer or inset)",
+      "font-size",
+      "font-weight",
+      "font-family",
+      "line-height",
+      "letter-spacing",
+      "em/rem/ch lengths (16px root)",
+      "opacity",
+      "overflow",
+      "overflow-x/overflow-y (same value)",
+      "cursor",
+      "text-align",
+      "white-space",
+      "text-overflow",
+      "text-transform"
+    ],
+    "cssStates": [
+      "hover",
+      "focus",
+      "focus-visible",
+      "active",
+      "disabled"
+    ],
+    "hooks": [
+      "useState (JSON literal init, or initExpr evaluated by the runtime)",
+      "useEffect",
+      "useLayoutEffect (lowered as useEffect)",
+      "useMemo",
+      "useRef (state slot holding {current})",
+      "useCallback (owner-local memoized function; Object.is dependencies)",
+      "useId (compile-time constant id)",
+      "useSyncExternalStore (value = getSnapshot(); subscription deferred)",
+      "custom hooks defined in the package (body inlined into the caller)",
+      "inject-face hooks useXxx(selector) (ctx.props.__hooks.<name>)",
+      "useContext (rejected: no React context)"
+    ],
+    "events": [
+      "onClick",
+      "onChange",
+      "onKeyDown",
+      "onFocus",
+      "onBlur",
+      "onPointerEnter",
+      "onPointerLeave",
+      "onDiscard",
+      "onDone",
+      "onKeyUpCapture",
+      "onCompositionStartCapture",
+      "onCompositionEndCapture"
+    ],
+    "nodeKinds": [
+      "element",
+      "text",
+      "component",
+      "svgUse",
+      "conditional",
+      "list",
+      "slot"
+    ],
+    "logicContext": [
+      "ctx.props",
+      "ctx.state(slot)",
+      "ctx.setState(slot, value)",
+      "ctx.t(text)",
+      "ctx.item",
+      "ctx.index",
+      "ctx.__slots (apply only)"
+    ]
+  },
+  "unsupported": {
+    "tags": [],
+    "cssProperties": [
+      "multiple box-shadow layers (MyGo paints one outer and one inner shadow per element)",
+      "radial-gradient / conic-gradient (IR v0 carries a linear gradient only)",
+      "gradient stop positions in px or mixed units (they need the rendered gradient length)",
+      "position/top/right/bottom/left/inset",
+      "transform",
+      "transition",
+      "animation",
+      "@keyframes",
+      "outline/outline-offset",
+      "z-index",
+      "url() images",
+      "CSS custom properties in class blocks",
+      "@media with declarations",
+      "@supports",
+      "@container",
+      "@position-try",
+      "vendor-prefixed properties",
+      "descendant/child/attribute/:not()/:first-child selectors",
+      ":global()"
+    ],
+    "hooks": [],
+    "modules": [
+      "value imports from other @deepseek-ai/* packages (services, stores, react runtime)",
+      "the package apply() service wiring (only slot registrations are replayed by __np.apply)"
+    ],
+    "propForms": [
+      "owner callback props passed to components (functions are not JSON data; IR v0 has no host binding)",
+      "render-time style={{...}} (dynamic styles only via ctx.setStyle from a handler)",
+      "ref on a non-primitive component (not sinkable to the element it renders)",
+      "children prop / ReactNode-valued props",
+      "JSX spread on DOM elements"
+    ]
+  },
+  "compiled": {
+    "entry": "src/client/index.tsx",
+    "components": [
+      {
+        "id": "comp2",
+        "name": "ComposerFallback",
+        "file": "src/client/index.tsx",
+        "line": 32
+      },
+      {
+        "id": "comp3",
+        "name": "Accessory",
+        "file": "src/client/index.tsx",
+        "line": 37
+      },
+      {
+        "id": "comp1",
+        "name": "ChainHost",
+        "file": "src/client/index.tsx",
+        "line": 57
+      },
+      {
+        "id": "comp5",
+        "name": "AccessoryDefault",
+        "file": "src/client/index.tsx",
+        "line": 52
+      },
+      {
+        "id": "comp4",
+        "name": "ConversationContent",
+        "file": "src/client/index.tsx",
+        "line": 42
+      }
+    ],
+    "slots": [
+      {
+        "name": "conversation.session",
+        "component": "comp1",
+        "id": "chain-factory-host",
+        "file": "src/client/index.tsx",
+        "line": 71
+      }
+    ],
+    "stylesheets": [],
+    "modulesRead": [
+      "src/client/index.tsx"
+    ],
+    "tagAliases": [],
+    "skippedRegistrations": [],
+    "factories": [
+      {
+        "name": "conversation.content",
+        "component": "comp4",
+        "scope": "session",
+        "locale": "conversation",
+        "slots": {
+          "accessory": "comp5"
+        },
+        "file": "src/client/index.tsx",
+        "line": 72
+      }
+    ],
+    "stores": [],
+    "locales": []
+  },
+  "notes": [
+    "src/client/index.tsx:60: renderSlotChain('conversation.composer') overlay: true is recorded but the native chain dispatch does not implement it yet (official ChainRenderOpts, ui-slots/src/index.ts:280-287)",
+    "src/client/index.tsx:60: renderSlotChain('conversation.composer') lowered to a slot node (runtime looks up the owner content)",
+    "src/client/index.tsx:61: renderFactorySlot('conversation.content') lowered to a slot node (runtime looks up the owner content)"
+  ],
+  "breakpoints": [],
+  "deferred": {
+    "injectHooks": [],
+    "callbackProps": [],
+    "hostCalls": [],
+    "stateInits": [],
+    "functionProps": [],
+    "inlinedHooks": [],
+    "providers": [],
+    "reactNodes": [
+      {
+        "kind": "slot",
+        "name": "conversation.composer",
+        "component": "comp1",
+        "file": "src/client/index.tsx",
+        "line": 60
+      },
+      {
+        "kind": "slot",
+        "name": "conversation.content",
+        "component": "comp1",
+        "file": "src/client/index.tsx",
+        "line": 61
+      }
+    ],
+    "classes": [],
+    "shims": [],
+    "slotSeats": [
+      {
+        "feature": "chain-render-option:overlay",
+        "slot": "conversation.composer",
+        "component": "comp1",
+        "file": "src/client/index.tsx",
+        "line": 60
+      },
+      {
+        "feature": "factory-local",
+        "slot": "factory:accessory",
+        "component": "comp4",
+        "file": "src/client/index.tsx",
+        "line": 43
+      }
+    ],
+    "localeNamespaces": [],
+    "applySideEffects": [],
+    "approximations": []
+  },
+  "apply": {
+    "role": "static-replay",
+    "registrations": [
+      {
+        "name": "conversation.session",
+        "component": "comp1",
+        "id": "chain-factory-host",
+        "file": "src/client/index.tsx",
+        "line": 71
+      }
+    ]
+  }
+}

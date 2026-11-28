@@ -1,0 +1,4 @@
+.card {
+  /* More than the four lengths x y blur spread: the compiler must reject it. */
+  box-shadow: 0 1px 2px 0 1px #00000040;
+}

@@ -1,0 +1,90 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-workspace-domains",
+    "entry": "logic.js",
+    "root": "r0",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r0",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r1",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r2",
+      "hooks": []
+    },
+    "comp4": {
+      "render": "r3",
+      "hooks": []
+    },
+    "comp5": {
+      "render": "r4",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r2": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "div"
+    }
+  },
+  "slots": [
+    {
+      "name": "main",
+      "component": "comp1",
+      "key": "conversation",
+      "priority": 0
+    },
+    {
+      "name": "main.conversation",
+      "component": "comp2",
+      "id": "conversation"
+    },
+    {
+      "name": "workspace.toast",
+      "component": "comp3",
+      "key": "saved"
+    },
+    {
+      "name": "workspace.picker.directoryFlow",
+      "component": "comp4"
+    },
+    {
+      "name": "deliverables.file.actions",
+      "component": "comp5",
+      "id": "open-in-app",
+      "order": 10
+    },
+    {
+      "name": "deliverables.review.file.actions",
+      "component": "comp5",
+      "id": "open-in-app.review",
+      "order": 10
+    }
+  ]
+}

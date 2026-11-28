@@ -1,0 +1,627 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/official-approval-warning",
+    "entry": "logic.js",
+    "root": "r16"
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "alignItems": "center",
+      "padding": {
+        "top": 8,
+        "right": 32,
+        "bottom": 12,
+        "left": 32
+      }
+    },
+    "s1": {
+      "overflow": "hidden",
+      "width": "100%",
+      "maxWidth": 680,
+      "radius": 20,
+      "background": "#2c2c2e",
+      "boxShadow": [
+        {
+          "x": 0,
+          "y": 4,
+          "blur": 12,
+          "spread": 0,
+          "color": "#00000005"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "blur": 8,
+          "spread": 0,
+          "color": "#0000000a"
+        }
+      ],
+      "border": {
+        "width": 1,
+        "color": "#f7ad31"
+      }
+    },
+    "s2": {
+      "display": "flex",
+      "alignItems": "center",
+      "gap": 8,
+      "padding": {
+        "top": 10,
+        "right": 16,
+        "bottom": 10,
+        "left": 16
+      },
+      "background": "#27241f",
+      "color": "#f59e0b",
+      "fontSize": 13,
+      "lineHeight": 18
+    },
+    "s3": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 6,
+      "maxHeight": 336,
+      "overflow": "auto",
+      "padding": {
+        "top": 12,
+        "right": 16,
+        "bottom": 0,
+        "left": 16
+      }
+    },
+    "s4": {
+      "color": "#f9fafb",
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 24
+    },
+    "s5": {
+      "display": "flex",
+      "alignItems": "center",
+      "flexWrap": "wrap",
+      "rowGap": 4,
+      "columnGap": 8
+    },
+    "s6": {
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "flexShrink": 0
+    },
+    "s7": {
+      "gap": 4
+    },
+    "s8": {
+      "boxShadow": [
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 0,
+          "spread": 0.5,
+          "color": "#ffffff29"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "blur": 8,
+          "spread": 0,
+          "color": "#00000008"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "blur": 16,
+          "spread": 0,
+          "color": "#00000005"
+        }
+      ],
+      "position": {
+        "kind": "fixed",
+        "inset": {
+          "top": 68,
+          "bottom": {
+            "kind": "max",
+            "terms": [
+              12,
+              {
+                "kind": "calc",
+                "op": "add",
+                "terms": [
+                  {
+                    "kind": "anchor",
+                    "side": "top"
+                  },
+                  8
+                ]
+              }
+            ]
+          },
+          "left": 12,
+          "right": {
+            "kind": "max",
+            "terms": [
+              12,
+              {
+                "kind": "anchor",
+                "side": "right"
+              }
+            ]
+          }
+        },
+        "zIndex": 1100
+      },
+      "alignSelf": "flex-end",
+      "justifySelf": "end",
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "positionTryFallbacks": [
+        {
+          "name": "--dsh-warning-wide-above",
+          "inset": {
+            "right": 12
+          },
+          "justifySelf": "safe end"
+        },
+        {
+          "name": "--dsh-warning-below",
+          "inset": {
+            "top": {
+              "kind": "max",
+              "terms": [
+                {
+                  "kind": "max",
+                  "terms": [
+                    12,
+                    {
+                      "kind": "calc",
+                      "op": "add",
+                      "terms": [
+                        48,
+                        20
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "calc",
+                  "op": "add",
+                  "terms": [
+                    {
+                      "kind": "anchor",
+                      "side": "bottom"
+                    },
+                    8
+                  ]
+                }
+              ]
+            },
+            "bottom": 12
+          },
+          "alignSelf": "start"
+        },
+        {
+          "name": "--dsh-warning-wide-below",
+          "inset": {
+            "top": {
+              "kind": "max",
+              "terms": [
+                {
+                  "kind": "max",
+                  "terms": [
+                    12,
+                    {
+                      "kind": "calc",
+                      "op": "add",
+                      "terms": [
+                        48,
+                        20
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "calc",
+                  "op": "add",
+                  "terms": [
+                    {
+                      "kind": "anchor",
+                      "side": "bottom"
+                    },
+                    8
+                  ]
+                }
+              ]
+            },
+            "bottom": 12,
+            "right": 12
+          },
+          "alignSelf": "start",
+          "justifySelf": "safe end"
+        },
+        {
+          "name": "--dsh-warning-window",
+          "inset": {
+            "top": 68,
+            "bottom": 12
+          },
+          "alignSelf": "safe start"
+        },
+        {
+          "name": "--dsh-warning-wide-window",
+          "inset": {
+            "top": 68,
+            "bottom": 12,
+            "right": 12
+          },
+          "alignSelf": "safe start",
+          "justifySelf": "safe end"
+        }
+      ],
+      "width": 420,
+      "maxWidth": {
+        "kind": "calc",
+        "op": "sub",
+        "terms": [
+          {
+            "kind": "vw",
+            "value": 100
+          },
+          24
+        ]
+      },
+      "height": "max-content",
+      "maxHeight": {
+        "kind": "calc",
+        "op": "sub",
+        "terms": [
+          {
+            "kind": "calc",
+            "op": "sub",
+            "terms": [
+              {
+                "kind": "vh",
+                "value": 100
+              },
+              12
+            ]
+          },
+          {
+            "kind": "max",
+            "terms": [
+              12,
+              {
+                "kind": "calc",
+                "op": "add",
+                "terms": [
+                  48,
+                  20
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "overflow": "auto",
+      "padding": {
+        "top": 24,
+        "right": 24,
+        "bottom": 24,
+        "left": 24
+      },
+      "color": "#cfd3d6",
+      "fontSize": 13,
+      "lineHeight": 20
+    },
+    "s9": {
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "color": "#f9fafb",
+      "fontSize": 15,
+      "lineHeight": 24,
+      "fontWeight": 500
+    },
+    "s10": {
+      "color": "#adb2b8",
+      "fontFamily": "'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,\n    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei'",
+      "fontSize": 13,
+      "lineHeight": 20
+    },
+    "s11": {
+      "display": "flex",
+      "justifyContent": "flex-end",
+      "gap": 8,
+      "padding": {
+        "top": 14,
+        "right": 16,
+        "bottom": 14,
+        "left": 16
+      }
+    },
+    "s12": {
+      "states": {
+        "hover": {
+          "background": "#f25a5a26",
+          "color": "#f25a5a"
+        }
+      }
+    },
+    "s13": {
+      "display": "flex",
+      "alignItems": "center",
+      "gap": 12,
+      "color": "#f9fafb",
+      "fontSize": 16
+    },
+    "s14": {
+      "margin": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "color": "#cfd3d6",
+      "fontSize": 13,
+      "lineHeight": 20
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r16",
+      "hooks": [
+        {
+          "kind": "state",
+          "slot": 0,
+          "init": false
+        },
+        {
+          "kind": "ref",
+          "slot": 1,
+          "init": {}
+        },
+        {
+          "kind": "ref",
+          "slot": 2,
+          "init": {
+            "current": null
+          }
+        },
+        {
+          "kind": "ref",
+          "slot": 3,
+          "init": {
+            "current": null
+          }
+        },
+        {
+          "kind": "effect",
+          "slot": 4,
+          "depsExpr": "e0",
+          "run": "h0"
+        },
+        {
+          "kind": "ref",
+          "slot": 5,
+          "init": {
+            "current": null
+          }
+        },
+        {
+          "kind": "ref",
+          "slot": 6,
+          "init": {}
+        },
+        {
+          "kind": "ref",
+          "slot": 7,
+          "init": {}
+        },
+        {
+          "kind": "ref",
+          "slot": 8,
+          "init": {}
+        },
+        {
+          "kind": "effect",
+          "slot": 9,
+          "depsExpr": "e1",
+          "run": "h1"
+        },
+        {
+          "kind": "effect",
+          "slot": 10,
+          "depsExpr": "e2",
+          "run": "h2"
+        }
+      ]
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "svgUse",
+      "icon": "warning-outline-regular",
+      "props": {
+        "size": 12
+      }
+    },
+    "r1": {
+      "kind": "text",
+      "expr": "e6"
+    },
+    "r2": {
+      "kind": "component",
+      "ref": "Tag",
+      "props": {
+        "tone": "warning"
+      },
+      "children": [
+        "r0",
+        "r1"
+      ],
+      "style": "s7"
+    },
+    "r3": {
+      "kind": "component",
+      "ref": "Button",
+      "props": {
+        "size": "sm",
+        "aria-haspopup": "dialog",
+        "aria-expanded": {
+          "expr": "e4"
+        },
+        "aria-controls": {
+          "expr": "e5"
+        }
+      },
+      "children": [
+        "r2"
+      ],
+      "style": "s6",
+      "anchorNameExpr": "e3",
+      "refCallback": "h3",
+      "events": {
+        "onClick": "h4",
+        "onPointerEnter": "h5",
+        "onPointerLeave": "h6",
+        "onFocus": "h7",
+        "onBlur": "h8"
+      }
+    },
+    "r4": {
+      "kind": "text",
+      "expr": "e12"
+    },
+    "r5": {
+      "kind": "element",
+      "tag": "h3",
+      "style": "s9",
+      "children": [
+        "r4"
+      ],
+      "props": {
+        "id": {
+          "expr": "e11"
+        }
+      }
+    },
+    "r6": {
+      "kind": "text",
+      "expr": "e14"
+    },
+    "r7": {
+      "kind": "element",
+      "tag": "p",
+      "children": [
+        "r6"
+      ],
+      "keyExpr": "e13"
+    },
+    "r8": {
+      "kind": "list",
+      "expr": "l0",
+      "children": [
+        "r7"
+      ],
+      "item": "item",
+      "index": "index"
+    },
+    "r9": {
+      "kind": "component",
+      "ref": "MenuSurface",
+      "props": {
+        "id": {
+          "expr": "e7"
+        },
+        "role": "dialog",
+        "aria-labelledby": {
+          "expr": "e8"
+        },
+        "tabIndex": {
+          "expr": "e9"
+        }
+      },
+      "children": [
+        "r5",
+        "r8"
+      ],
+      "style": "s8",
+      "positionAnchorExpr": "e10",
+      "refCallback": "h9",
+      "events": {
+        "onPointerEnter": "h10",
+        "onPointerLeave": "h11",
+        "onFocus": "h12",
+        "onBlur": "h13"
+      }
+    },
+    "r10": {
+      "kind": "portal",
+      "target": "body",
+      "children": [
+        "r9"
+      ]
+    },
+    "r11": {
+      "kind": "conditional",
+      "expr": "e15",
+      "children": [
+        "r10"
+      ]
+    },
+    "r12": {
+      "kind": "fragment",
+      "children": [
+        "r3",
+        "r11"
+      ]
+    },
+    "r13": {
+      "kind": "conditional",
+      "expr": "e16",
+      "children": [
+        "r12"
+      ]
+    },
+    "r14": {
+      "kind": "conditional",
+      "expr": "e17",
+      "children": [
+        "r13"
+      ]
+    },
+    "r15": {
+      "kind": "conditional",
+      "expr": "e18",
+      "children": [
+        "r14"
+      ]
+    },
+    "r16": {
+      "kind": "conditional",
+      "expr": "e19",
+      "children": [
+        "r15"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "settings.general.item",
+      "component": "comp1",
+      "id": "official-warning"
+    }
+  ]
+}

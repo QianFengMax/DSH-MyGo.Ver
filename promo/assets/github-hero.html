@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #08090c; color: #eef1f7; position: relative;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  .glow { position: absolute; width: 820px; height: 820px; right: -200px; top: -280px;
+    background: radial-gradient(circle, rgba(77,107,254,.32) 0%, rgba(8,9,12,0) 66%); }
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 56px 56px; mask-image: linear-gradient(110deg,#000,transparent 58%); }
+
+  .left { position: absolute; left: 64px; top: 58px; width: 500px; }
+  .eyebrow { font-size: 14px; letter-spacing: .18em; color: #6f7a96; text-transform: uppercase; font-weight: 600; }
+  h1 { margin-top: 18px; font-size: 56px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+  h1 span { color: #5b7bff; }
+  .sub { margin-top: 20px; font-size: 19px; line-height: 1.65; color: #a7afc4; width: 425px; }
+  .facts { margin-top: 26px; display: flex; flex-direction: column; gap: 11px; }
+  .fact { font-size: 17px; color: #c6cddd; display: flex; gap: 9px; align-items: baseline; }
+  .fact i { font-style: normal; color: #4d6bfe; font-size: 13px; }
+
+  .shot {
+    position: absolute; right: -22px; top: 84px; width: 700px; height: 476px;
+    border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 36px 80px rgba(0,0,0,.72);
+  }
+  .shot img { position: absolute; width: 1520px; left: -8px; top: -6px; display: block; }
+  .shot::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(8,9,12,.55) 0%, rgba(8,9,12,0) 10%);
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div><div class="grid"></div>
+  <div class="left">
+    <div class="eyebrow">Windows · Desktop</div>
+    <h1>DSH-MyGo<br><span>DeepSeek Harness</span><br>的原生桌面端</h1>
+    <div class="sub">会话、轨迹、终端、文件、子智能体、定时任务，收进一个双击就能打开的窗口。</div>
+    <div class="facts">
+      <div class="fact"><i>◆</i>Go 直接绘制，没有 Chromium，没有 WebView 进程</div>
+      <div class="fact"><i>◆</i>安装包自带 Node 与 DSH 运行时</div>
+      <div class="fact"><i>◆</i>托盘常驻，窗口关了任务不断</div>
+    </div>
+  </div>
+  <div class="shot"><img src="shot-session.png" alt=""></div>
+</body>
+</html>

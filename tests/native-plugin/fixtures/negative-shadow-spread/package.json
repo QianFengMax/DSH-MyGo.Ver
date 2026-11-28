@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.0",
+    "name":  "@mygo-fixture/native-plugin-negative-shadow-spread",
+    "dsh":  {
+                "client":  {
+                               "platform":  "web"
+                           }
+            },
+    "description":  "A box-shadow spread beyond the DIP range the layout carries",
+    "type":  "module",
+    "private":  true
+}

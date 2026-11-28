@@ -1,0 +1,10 @@
+{
+  "id": "com.dsh.mygo.plugin.default-model",
+  "name": "默认模型",
+  "version": "0.1.0",
+  "kind": "plugin",
+  "description": "在模型设置页底部提供全局默认模型选择（官方页面的 settings.models.footer 槽位）。",
+  "entry": "packages/plugin-default-model",
+  "slots": ["settings.models.footer"],
+  "capabilities": ["settings.read", "settings.write"]
+}

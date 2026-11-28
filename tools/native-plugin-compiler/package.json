@@ -1,0 +1,25 @@
+﻿{
+    "name":  "@mygo/native-plugin-compiler",
+    "private":  true,
+    "version":  "0.1.0",
+    "type":  "module",
+    "description":  "Compile official DSH UI plugin packages (TSX + CSS Modules) into MyGo native plugin IR v0 + logic.js",
+    "scripts":  {
+                    "build":  "node build.mjs",
+                    "test":  "node --test"
+                },
+    "dependencies":  {
+                         "@swc/core":  "1.15.8",
+                         "postcss":  "8.5.6"
+                     },
+    "devDependencies":  {
+                            "esbuild":  "0.25.10",
+                            "typescript":  "5.9.3"
+                        },
+    "pnpm":  {
+                 "onlyBuiltDependencies":  [
+                                               "@swc/core",
+                                               "esbuild"
+                                           ]
+             }
+}

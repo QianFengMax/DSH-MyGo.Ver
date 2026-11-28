@@ -1,0 +1,110 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-brand-official-hoc",
+    "entry": "logic.js",
+    "root": "r3",
+    "inject": [
+      "slots"
+    ]
+  },
+  "styles": {
+    "s0": {
+      "display": "flex",
+      "flexDirection": "column",
+      "flexGrow": 1,
+      "minHeight": 0
+    },
+    "s1": {
+      "width": "100%",
+      "height": 2,
+      "background": "#ffffff14"
+    },
+    "s2": {
+      "width": 20,
+      "height": 20,
+      "radius": 4,
+      "background": "#f9fafb"
+    },
+    "s3": {
+      "fontSize": 14,
+      "fontWeight": 600,
+      "color": "#f9fafb"
+    }
+  },
+  "components": {
+    "comp1": {
+      "render": "r3",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r4",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r6",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s1",
+      "props": {
+        "aria-hidden": "true"
+      }
+    },
+    "r1": {
+      "kind": "conditional",
+      "expr": "e0",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "children"
+    },
+    "r3": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s0",
+      "children": [
+        "r1",
+        "r2"
+      ]
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "div",
+      "style": "s2"
+    },
+    "r5": {
+      "kind": "text",
+      "value": "MyGo"
+    },
+    "r6": {
+      "kind": "element",
+      "tag": "span",
+      "style": "s3",
+      "children": [
+        "r5"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "conversation.hero.frame",
+      "component": "comp1",
+      "id": "pixel-whale"
+    },
+    {
+      "name": "sidebar.brand.mark",
+      "component": "comp2"
+    },
+    {
+      "name": "sidebar.brand.name",
+      "component": "comp3"
+    }
+  ]
+}

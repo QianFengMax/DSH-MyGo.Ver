@@ -1,0 +1,47 @@
+[
+  {
+    "id": "error-stack",
+    "method": "error",
+    "args": "(()=>{let e=new Error('SDK failure');e.stack='Error: SDK failure\\n    at oracle:93:7';return [e]})()"
+  },
+  {
+    "id": "original-warning",
+    "method": "warn",
+    "args": "['live tool result unavailable: %s', new Error('connection lost')]"
+  },
+  {
+    "id": "original-hmr-trailing-error",
+    "method": "error",
+    "args": "['client-hmr: plugin events stopped; client graph changes stop until the page reloads', new Error('stream stopped')]"
+  },
+  {
+    "id": "formatters-and-utf8",
+    "method": "info",
+    "args": "['格式 %s %d %i %f %o %O %c %C %% %q', '完成', '3.9', '-4.8', '2.5', {ok:true}, ['x'], 'font', 'tint', 'tail']"
+  },
+  {
+    "id": "non-string-and-trailing-values",
+    "method": "debug",
+    "args": "[{ok:true}, 7, null, undefined]"
+  },
+  {
+    "id": "missing-arguments",
+    "method": "warn",
+    "args": "['missing %s %d %o']"
+  },
+  {
+    "id": "error-message-fallback",
+    "method": "error",
+    "args": "(()=>{let e=new Error('without stack');e.stack='';return [e]})()"
+  },
+  {
+    "id": "error-cause",
+    "method": "error",
+    "args": "(()=>{let e=new Error('outer'),cause=new Error('root');e.stack='Error: outer';cause.stack='Error: root';e.cause=cause;return [e]})()"
+  },
+  {
+    "id": "aggregate-errors",
+    "method": "error",
+    "args": "(()=>{let a=new Error('a'),b=new Error('b'),e=new Error('aggregate');a.stack='Error: a';b.stack='Error: b';e.errors=[a,b];return [e]})()"
+  }
+]

@@ -1,0 +1,16 @@
+/.acl-recovery/
+/.research/
+/dist/
+/results/
+/.cache/
+/.temp/
+/.tmp/
+/.gocache/
+/.gomodcache/
+/.gotmp/
+/.pnpm-store/
+/.recover/
+/%SystemDrive%/
+/.tmpaudit-*/
+node_modules/
+*.exe

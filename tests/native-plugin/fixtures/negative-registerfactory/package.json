@@ -1,0 +1,13 @@
+{
+  "name": "@mygo-fixture/negative-registerfactory",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Negative: a registerFactory option outside the official SlotFactoryDef must fail the compile with file:line",
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

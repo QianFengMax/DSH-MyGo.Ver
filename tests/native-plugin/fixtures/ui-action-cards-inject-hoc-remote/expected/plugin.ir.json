@@ -1,0 +1,95 @@
+{
+  "version": 0,
+  "plugin": {
+    "name": "@mygo-fixture/ui-action-cards-inject-hoc-remote",
+    "entry": "logic.js",
+    "root": "r1",
+    "inject": [
+      "slots",
+      "locale",
+      "remote",
+      "remote.actionCards",
+      "configForms"
+    ]
+  },
+  "styles": {},
+  "components": {
+    "comp1": {
+      "render": "r1",
+      "hooks": []
+    },
+    "comp2": {
+      "render": "r2",
+      "hooks": []
+    },
+    "comp3": {
+      "render": "r4",
+      "hooks": []
+    }
+  },
+  "nodes": {
+    "r0": {
+      "kind": "text",
+      "expr": "e0"
+    },
+    "r1": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r0"
+      ]
+    },
+    "r2": {
+      "kind": "element",
+      "tag": "div"
+    },
+    "r3": {
+      "kind": "text",
+      "expr": "e1"
+    },
+    "r4": {
+      "kind": "element",
+      "tag": "div",
+      "children": [
+        "r3"
+      ]
+    }
+  },
+  "slots": [
+    {
+      "name": "conversation.chat.turnTail",
+      "component": "comp1",
+      "id": "@deepseek-ai/dsh-client-ui-action-cards",
+      "locale": "actionCards",
+      "inject": [
+        "sessionId",
+        "act"
+      ]
+    },
+    {
+      "name": "conversation.chat.markdown.fence",
+      "component": "comp2",
+      "id": "@deepseek-ai/dsh-client-ui-action-cards/block",
+      "key": "action-card"
+    },
+    {
+      "name": "settings.general.item",
+      "component": "comp3",
+      "id": "action-cards",
+      "order": 40,
+      "locale": "actionCards"
+    }
+  ],
+  "locale": {
+    "actionCards": {
+      "zh": {
+        "act": "执行",
+        "settings": "操作卡片"
+      },
+      "en": {
+        "act": "Act",
+        "settings": "Action cards"
+      }
+    }
+  }
+}

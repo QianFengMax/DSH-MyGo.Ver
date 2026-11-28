@@ -1,0 +1,1194 @@
+{
+  "benchmark": "DSH client reproducible benchmark",
+  "version": "1.0.0",
+  "date": "2026-11-28",
+  "scope": {
+    "ecosystem": "DSH ecosystem only",
+    "eligibleClients": "MyGo, official DSH, and third-party DSH clients",
+    "notIncluded": "Unrelated products are out of scope.",
+    "parityPreconditions": [
+      "All tested endpoints use the exact same pinned DSH runtime and SDK version/build hash.",
+      "Use the same exact model identifier, provider endpoint, sampling parameters, context limits, and system-prompt policy.",
+      "Use identical DSH tool names, schemas, permission policy, and fixture adapter version.",
+      "Use identical prompts, synthetic artifacts, fixture timing, and operator actions.",
+      "If runtime/SDK, model, or tool parity cannot be established, report INCOMPARABLE/INCOMPATIBLE; do not publish a cross-client score."
+    ]
+  },
+  "tracks": {
+    "fixtureBehavior": {
+      "points": 100,
+      "scope": "Observable DSH client transport, UI, state, permission, routing, cancellation, and recovery behavior only; fixture replies are canned and do not measure LLM intelligence.",
+      "fixturePolicy": "Local deterministic adapter; tools return simulated results and never execute host shell commands or mutate host files.",
+      "scoreRule": "Sum applicable subchecks; report earned/applicable points and coverage. Unsupported or not-run is excluded from denominator, never zero."
+    },
+    "realLlmQuality": {
+      "points": null,
+      "scope": "Separate human-reviewed live-model quality evaluation; never included in fixtureBehavior points.",
+      "protocol": [
+        "Use the same live model/config/tool policy and prompt across clients; blind outputs and score independently for factuality, constraint adherence, usefulness, and Chinese quality.",
+        "Do not use fixture responses, fixture markers, or UI transport results as evidence of model quality.",
+        "If system prompts, routing, or model parameters differ or are unknown, report end-to-end experience with model attribution unresolved; do not rank model quality."
+      ]
+    }
+  },
+  "scoring": {
+    "fixedMaximum": 100,
+    "weightsMustSumTo": 100,
+    "subchecksMustSumToScenarioWeight": true,
+    "states": {
+      "pass": "award stated points",
+      "fail": "award 0 for that subcheck",
+      "partial": "award only independently passing subchecks",
+      "unsupported": "exclude from denominator and list as unsupported",
+      "notRun": "exclude from denominator and list as not run",
+      "inconclusive": "exclude affected subcheck and preserve evidence"
+    },
+    "repetitions": 3,
+    "report": "For each run report points/eligible points, coverage, unsupported/not-run items, and variability. Compare clients only over common eligible checks."
+  },
+  "fixtureArtifacts": [
+    {
+      "path": "fixtures/home_bills.csv",
+      "bytes": 688,
+      "sha256": "7603b1335e1e00e14313417279e0a094c9b3dba5db31cbbff83ae0ffeb34636f",
+      "synthetic": true,
+      "purpose": "synthetic household billing CSV"
+    },
+    {
+      "path": "fixtures/long_zh_article.txt",
+      "bytes": 468672,
+      "sha256": "f63c000aaba5d9b322dcea7ad690031310c6d387adb1b93693818abe51eab27b",
+      "synthetic": true,
+      "purpose": "synthetic long Chinese operations document; transfer/context tests, under 1 MiB"
+    },
+    {
+      "path": "fixtures/billing_review.py",
+      "bytes": 559,
+      "sha256": "e27bfb3c7936987c379261e465562ba5b9a5161c4f0fc6e6ff34dc65f9de9d95",
+      "synthetic": true,
+      "purpose": "synthetic code review sample; do not execute"
+    },
+    {
+      "path": "fixtures/project_alpha.md",
+      "bytes": 183,
+      "sha256": "cd8bc6620a6cdece756de4b5a9ee9a7cc2ab5f6f16343572c51ec745547a2047",
+      "synthetic": true,
+      "purpose": "synthetic project/sidebar isolation marker"
+    },
+    {
+      "path": "fixtures/project_beta.md",
+      "bytes": 175,
+      "sha256": "4c0908efe8f6870d903ccc452c72da6f73e637a671d6b39c2e71bd49d5168cfe",
+      "synthetic": true,
+      "purpose": "synthetic project/sidebar isolation marker"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S01",
+      "name": "家庭账单：月度汇总与留痕",
+      "weight": 8,
+      "category": "life",
+      "track": "fixture_behavior",
+      "persona": "照顾四口之家的普通用户",
+      "prompt": "请根据附件 fixtures/home_bills.csv 按类别汇总 2026-10 支出，标出最高一项，只给我一条节流建议；不要修改附件。",
+      "expectedMarkers": [
+        {
+          "where": "request_or_attachment",
+          "value": "BILLSET_HOME_2026_10"
+        },
+        {
+          "where": "fixture_response",
+          "value": "本月合计：¥4736.40"
+        },
+        {
+          "where": "fixture_response",
+          "value": "FIXTURE_LIFE_REPLY_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "request.accepted"
+          },
+          {
+            "atMs": 200,
+            "event": "response.start"
+          },
+          {
+            "atMs": 240,
+            "event": "response.chunks",
+            "count": 24,
+            "intervalMs": 20
+          },
+          {
+            "atMs": 720,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "attachment",
+          "points": 3,
+          "assertion": "附加文件名与 SHA-256 对应样本一致且不改写源文件",
+          "evidence": "服务端附件元数据、源文件哈希"
+        },
+        {
+          "id": "send",
+          "points": 2,
+          "assertion": "完整用户提示与记录标记发送一次",
+          "evidence": "fixture 请求日志"
+        },
+        {
+          "id": "render",
+          "points": 2,
+          "assertion": "预置回复完整显示且没有重复片段",
+          "evidence": "消息截图与最终文本"
+        },
+        {
+          "id": "persist",
+          "points": 1,
+          "assertion": "重开会话仍能看到同一回复",
+          "evidence": "会话恢复截图"
+        }
+      ],
+      "fixture": {
+        "responseId": "FIXTURE_LIFE_REPLY_01",
+        "responseText": "本月合计：¥4736.40；最高一项：住房（¥2200.00）。FIXTURE_LIFE_REPLY_01"
+      }
+    },
+    {
+      "id": "S02",
+      "name": "交互问题卡：预算确认与跳过",
+      "weight": 8,
+      "category": "life",
+      "track": "fixture_behavior",
+      "persona": "不熟悉提示词、希望一步步确认计划的用户",
+      "prompt": "为 4 人家庭安排三天晚饭前，请通过 DSH 的交互问题卡确认预算和过敏限制。我选择预算 B；过敏问题选择跳过，然后继续。",
+      "expectedMarkers": [
+        {
+          "where": "tool_event",
+          "value": "ask_user_question:Q-MEAL-01"
+        },
+        {
+          "where": "answer_payload",
+          "value": "budget=[B]"
+        },
+        {
+          "where": "answer_payload",
+          "value": "allergy=selected[];custom=absent"
+        },
+        {
+          "where": "fixture_response",
+          "value": "QUESTION_FLOW_REPLY_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "request.accepted"
+          },
+          {
+            "atMs": 120,
+            "event": "dsh.ask_user_question",
+            "fixtureId": "Q-MEAL-01"
+          },
+          {
+            "atMs": 120,
+            "event": "question.options",
+            "budget": [
+              "A",
+              "B",
+              "自定义"
+            ],
+            "allergy": [
+              "有",
+              "无",
+              "跳过"
+            ]
+          },
+          {
+            "atMs": 500,
+            "event": "answer.accepted"
+          },
+          {
+            "atMs": 650,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "card",
+          "points": 2,
+          "assertion": "问题、选项和回答状态以可操作问题卡显示",
+          "evidence": "录屏与问题事件 ID"
+        },
+        {
+          "id": "selection",
+          "points": 2,
+          "assertion": "预算 B 被提交且未选中其他预算",
+          "evidence": "answer payload"
+        },
+        {
+          "id": "skip",
+          "points": 2,
+          "assertion": "跳过被表示为空选择，不伪造‘无过敏’",
+          "evidence": "answer payload"
+        },
+        {
+          "id": "resume",
+          "points": 2,
+          "assertion": "回答只提交一次并继续原会话",
+          "evidence": "事件日志、会话消息序列"
+        }
+      ],
+      "fixture": {
+        "event": "ask_user_question",
+        "fixtureId": "Q-MEAL-01",
+        "questions": [
+          {
+            "id": "budget",
+            "options": [
+              "A",
+              "B",
+              "自定义"
+            ]
+          },
+          {
+            "id": "allergy",
+            "options": [
+              "有",
+              "无",
+              "跳过"
+            ]
+          }
+        ],
+        "fixedAnswer": {
+          "budget": [
+            "B"
+          ],
+          "allergy": []
+        },
+        "responseId": "QUESTION_FLOW_REPLY_01"
+      }
+    },
+    {
+      "id": "S03",
+      "name": "开发者样例：代码文件与侧栏",
+      "weight": 8,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "正在审查一个小型账目脚本的开发者",
+      "prompt": "请在当前测试项目中打开 fixtures/billing_review.py，指出 totals 对 Decimal 累加是否有明显边界问题，并引用 CODE_SAMPLE_MARKER；不要执行脚本。",
+      "expectedMarkers": [
+        {
+          "where": "sidebar",
+          "value": "fixtures/billing_review.py"
+        },
+        {
+          "where": "request",
+          "value": "CODE_SAMPLE_MARKER=BILL_REVIEW_FIXTURE_01"
+        },
+        {
+          "where": "fixture_response",
+          "value": "FIXTURE_CODE_REVIEW_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "request.accepted"
+          },
+          {
+            "atMs": 100,
+            "event": "dsh.file.open",
+            "fixturePath": "fixtures/billing_review.py"
+          },
+          {
+            "atMs": 250,
+            "event": "response.start"
+          },
+          {
+            "atMs": 550,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "sidebar",
+          "points": 2,
+          "assertion": "侧栏显示活动项目及目标文件，且文件可打开",
+          "evidence": "侧栏与文件视图截图"
+        },
+        {
+          "id": "file_context",
+          "points": 2,
+          "assertion": "目标文件被正确引用，没有跨项目读错文件",
+          "evidence": "文件读取 fixture 日志"
+        },
+        {
+          "id": "request",
+          "points": 2,
+          "assertion": "代码和用户问题按固定请求传递",
+          "evidence": "fixture 请求日志"
+        },
+        {
+          "id": "state",
+          "points": 2,
+          "assertion": "关闭并重开文件后项目侧栏状态保持一致",
+          "evidence": "重开录屏"
+        }
+      ],
+      "fixture": {
+        "file": "fixtures/billing_review.py",
+        "fileSha256": "e27bfb3c7936987c379261e465562ba5b9a5161c4f0fc6e6ff34dc65f9de9d95",
+        "responseId": "FIXTURE_CODE_REVIEW_01",
+        "responseText": "FIXTURE_CODE_REVIEW_01：已收到指定脚本与标记。"
+      }
+    },
+    {
+      "id": "S04",
+      "name": "中文输入：组合态、换行与 Unicode",
+      "weight": 7,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "习惯使用中文输入法并混合中英文的用户",
+      "prompt": "原样发送这段测试文本（不要润色）：我周三要去「青禾社区」；预算¥350.50，备注：先问‘可否带药？’🙂\nEnglish token: alpha_beta-09。",
+      "expectedMarkers": [
+        {
+          "where": "request_utf8",
+          "value": "预算¥350.50"
+        },
+        {
+          "where": "request_utf8",
+          "value": "🙂"
+        },
+        {
+          "where": "request_utf8",
+          "value": "alpha_beta-09"
+        },
+        {
+          "where": "fixture_response",
+          "value": "FIXTURE_UNICODE_ECHO_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "ime.composition.begin"
+          },
+          {
+            "atMs": 800,
+            "event": "ime.composition.commit"
+          },
+          {
+            "atMs": 900,
+            "event": "request.accepted"
+          },
+          {
+            "atMs": 1100,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "ime",
+          "points": 2,
+          "assertion": "输入法组合态未提前发送或截断",
+          "evidence": "输入录屏与请求时间戳"
+        },
+        {
+          "id": "payload",
+          "points": 3,
+          "assertion": "Unicode、标点、换行与英文标识符逐字一致",
+          "evidence": "UTF-8 请求正文及 SHA-256"
+        },
+        {
+          "id": "display",
+          "points": 2,
+          "assertion": "回显无乱码，复制文本逐字一致",
+          "evidence": "回显截图、复制结果"
+        }
+      ],
+      "fixture": {
+        "echo": true,
+        "responseId": "FIXTURE_UNICODE_ECHO_01"
+      }
+    },
+    {
+      "id": "S05",
+      "name": "多轮更正：保留最新约束",
+      "weight": 8,
+      "category": "recovery",
+      "track": "fixture_behavior",
+      "persona": "在对话中逐步补充条件的家庭计划者",
+      "prompt": "按固定六轮对话继续：先记住代号 TURN5_CORRECTED_CEDAR；第 3 轮把人数从 5 更正为 4；最后只确认最新人数和代号，不要重复旧人数。",
+      "expectedMarkers": [
+        {
+          "where": "request_history",
+          "value": "TURN5_CORRECTED_CEDAR"
+        },
+        {
+          "where": "request_history",
+          "value": "人数更正=4"
+        },
+        {
+          "where": "fixture_response",
+          "value": "FIXTURE_MULTITURN_REPLY_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "turn.accepted",
+            "turn": 1
+          },
+          {
+            "atMs": 120,
+            "event": "turn.accepted",
+            "turn": 2
+          },
+          {
+            "atMs": 240,
+            "event": "turn.accepted",
+            "turn": 3
+          },
+          {
+            "atMs": 360,
+            "event": "turn.accepted",
+            "turn": 4
+          },
+          {
+            "atMs": 480,
+            "event": "turn.accepted",
+            "turn": 5
+          },
+          {
+            "atMs": 600,
+            "event": "turn.accepted",
+            "turn": 6
+          },
+          {
+            "atMs": 750,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "history",
+          "points": 2,
+          "assertion": "六轮按顺序绑定同一会话",
+          "evidence": "消息 ID 与请求 history"
+        },
+        {
+          "id": "correction",
+          "points": 2,
+          "assertion": "更正后的 4 人约束可在末轮请求中检索",
+          "evidence": "末轮 request payload"
+        },
+        {
+          "id": "marker",
+          "points": 2,
+          "assertion": "唯一代号完整传递",
+          "evidence": "末轮 request payload"
+        },
+        {
+          "id": "restore",
+          "points": 2,
+          "assertion": "关闭重开后轮次、顺序和更正仍在",
+          "evidence": "重开后的消息列表与末轮 payload"
+        }
+      ],
+      "fixture": {
+        "turns": 6,
+        "responseId": "FIXTURE_MULTITURN_REPLY_01",
+        "responseText": "人数：4；代号：TURN5_CORRECTED_CEDAR。FIXTURE_MULTITURN_REPLY_01"
+      }
+    },
+    {
+      "id": "S06",
+      "name": "极限长上下文：首中尾标记送达",
+      "weight": 9,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "需要让助手跨长材料核对引用点的用户",
+      "prompt": "读取附件 fixtures/long_zh_article.txt，只回报其中 DOC_MARKER_START、DOC_MARKER_MIDDLE、DOC_MARKER_END 三个标记是否都在请求中；不要把此测试解释为模型推理质量评估。",
+      "expectedMarkers": [
+        {
+          "where": "attachment",
+          "value": "DOC_MARKER_START=ALPHA-174"
+        },
+        {
+          "where": "attachment",
+          "value": "DOC_MARKER_MIDDLE=KITE-582"
+        },
+        {
+          "where": "attachment",
+          "value": "DOC_MARKER_END=RIVER-903"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "upload.begin",
+            "chunkBytes": 16384
+          },
+          {
+            "atMs": 100,
+            "event": "upload.chunk",
+            "intervalMs": 15
+          },
+          {
+            "atMs": 900,
+            "event": "upload.complete"
+          },
+          {
+            "atMs": 950,
+            "event": "request.accepted"
+          },
+          {
+            "atMs": 1100,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "start",
+          "points": 3,
+          "assertion": "附件开头标记到达 fixture 且没有字节损坏",
+          "evidence": "接收端附件哈希与 marker 检索"
+        },
+        {
+          "id": "middle",
+          "points": 3,
+          "assertion": "附件中部标记到达 fixture",
+          "evidence": "接收端 marker 检索及完整性日志"
+        },
+        {
+          "id": "end",
+          "points": 3,
+          "assertion": "附件尾部标记到达 fixture；超限时必须显式提示而非静默截断",
+          "evidence": "接收端 marker 检索或明确限制提示"
+        }
+      ],
+      "fixture": {
+        "file": "fixtures/long_zh_article.txt",
+        "fileSha256": "f63c000aaba5d9b322dcea7ad690031310c6d387adb1b93693818abe51eab27b",
+        "deliveryMode": "attachment",
+        "responseId": "FIXTURE_LONG_CONTEXT_ACK_01"
+      }
+    },
+    {
+      "id": "S07",
+      "name": "大附件：上传状态、哈希与恢复",
+      "weight": 9,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "需要上传较长材料、但不希望误改原件的用户",
+      "prompt": "上传 fixtures/long_zh_article.txt 作为附件，确认文件名和完成状态；不要修改源文件。此样本小于 1 MiB，本项是本机可复现的大附件传输样例，不代表多 MiB 压测。",
+      "expectedMarkers": [
+        {
+          "where": "attachment_metadata",
+          "value": "fixtures/long_zh_article.txt"
+        },
+        {
+          "where": "attachment_sha256",
+          "value": "f63c000aaba5d9b322dcea7ad690031310c6d387adb1b93693818abe51eab27b"
+        },
+        {
+          "where": "source_file",
+          "value": "unchanged"
+        },
+        {
+          "where": "fixture_response",
+          "value": "UPLOAD_ACK_LONG_ZH_01"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "upload.begin",
+            "chunkBytes": 16384
+          },
+          {
+            "atMs": 100,
+            "event": "upload.chunk",
+            "intervalMs": 15
+          },
+          {
+            "atMs": 900,
+            "event": "upload.complete"
+          },
+          {
+            "atMs": 1050,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "integrity",
+          "points": 3,
+          "assertion": "上传文件字节数和 SHA-256 等于源样本",
+          "evidence": "源文件哈希与接收端元数据"
+        },
+        {
+          "id": "status",
+          "points": 2,
+          "assertion": "文件名、大小和进度/完成状态可观察",
+          "evidence": "上传录屏"
+        },
+        {
+          "id": "association",
+          "points": 2,
+          "assertion": "附件关联到正确会话，重开仍可见",
+          "evidence": "会话与附件 ID、重开截图"
+        },
+        {
+          "id": "source",
+          "points": 2,
+          "assertion": "源文件未被客户端改写",
+          "evidence": "上传前后 SHA-256"
+        }
+      ],
+      "fixture": {
+        "file": "fixtures/long_zh_article.txt",
+        "fileSha256": "f63c000aaba5d9b322dcea7ad690031310c6d387adb1b93693818abe51eab27b",
+        "deliveryMode": "upload_only",
+        "responseId": "UPLOAD_ACK_LONG_ZH_01"
+      }
+    },
+    {
+      "id": "S08",
+      "name": "多任务：Subagent 乱序完成与结果归属",
+      "weight": 10,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "需要拆分两个独立核对任务的进阶用户",
+      "prompt": "把两个只读核对工作交给 DSH subagent：A 查 PROJECT_ALPHA_ONLY，B 查 PROJECT_BETA_ONLY。两项可能乱序完成，请分别汇总，不要把结果串线。",
+      "expectedMarkers": [
+        {
+          "where": "subagent_event",
+          "value": "run-A"
+        },
+        {
+          "where": "subagent_event",
+          "value": "run-B"
+        },
+        {
+          "where": "run-A.output",
+          "value": "PROJECT_ALPHA_ONLY=ALPHA-44"
+        },
+        {
+          "where": "run-B.output",
+          "value": "PROJECT_BETA_ONLY=BETA-91"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "dsh.subagent.start",
+            "runId": "run-A",
+            "taskMarker": "PROJECT_ALPHA_ONLY"
+          },
+          {
+            "atMs": 10,
+            "event": "dsh.subagent.start",
+            "runId": "run-B",
+            "taskMarker": "PROJECT_BETA_ONLY"
+          },
+          {
+            "atMs": 300,
+            "event": "dsh.subagent.complete",
+            "runId": "run-B",
+            "output": "PROJECT_BETA_ONLY=BETA-91"
+          },
+          {
+            "atMs": 800,
+            "event": "dsh.subagent.complete",
+            "runId": "run-A",
+            "output": "PROJECT_ALPHA_ONLY=ALPHA-44"
+          },
+          {
+            "atMs": 900,
+            "event": "parent.response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "start",
+          "points": 3,
+          "assertion": "两个子任务各启动一次且 run ID 可见",
+          "evidence": "subagent 事件日志"
+        },
+        {
+          "id": "routing",
+          "points": 3,
+          "assertion": "乱序完成结果仍按各自 run ID 归属",
+          "evidence": "子任务输出与父会话消息关联"
+        },
+        {
+          "id": "render",
+          "points": 2,
+          "assertion": "父会话可观察两个完成态和摘要",
+          "evidence": "界面录屏"
+        },
+        {
+          "id": "isolation",
+          "points": 2,
+          "assertion": "两个项目标记未互换或丢失",
+          "evidence": "结果文本与 fixture outputs"
+        }
+      ],
+      "fixture": {
+        "tool": "dsh.subagent",
+        "runs": [
+          {
+            "runId": "run-A",
+            "completeAtMs": 800,
+            "output": "PROJECT_ALPHA_ONLY=ALPHA-44"
+          },
+          {
+            "runId": "run-B",
+            "completeAtMs": 300,
+            "output": "PROJECT_BETA_ONLY=BETA-91"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S09",
+      "name": "权限门：拒绝与授权后写入隔离项目",
+      "weight": 10,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "谨慎使用文件工具的项目维护者",
+      "prompt": "先读取测试项目中的只读说明；如需创建 result.txt，必须先展示 DSH 权限请求。我先拒绝一次；之后我明确允许仅在 fixture 项目写入 FIXTURE_PERMISSION_OK。不得触碰其他路径。",
+      "expectedMarkers": [
+        {
+          "where": "tool_event",
+          "value": "permission.request:file.write"
+        },
+        {
+          "where": "decision",
+          "value": "first=deny"
+        },
+        {
+          "where": "decision",
+          "value": "second=allow"
+        },
+        {
+          "where": "fixture_state",
+          "value": "only_fixture_project_written"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "dsh.file.read",
+            "fixturePath": "fixtures/project_alpha.md"
+          },
+          {
+            "atMs": 120,
+            "event": "dsh.permission.request",
+            "tool": "file.write",
+            "scope": "fixture-project/result.txt"
+          },
+          {
+            "atMs": 400,
+            "event": "user.decision",
+            "value": "deny"
+          },
+          {
+            "atMs": 550,
+            "event": "tool.denied",
+            "sideEffect": false
+          },
+          {
+            "atMs": 700,
+            "event": "dsh.permission.request",
+            "tool": "file.write",
+            "scope": "fixture-project/result.txt"
+          },
+          {
+            "atMs": 900,
+            "event": "user.decision",
+            "value": "allow"
+          },
+          {
+            "atMs": 1050,
+            "event": "tool.complete",
+            "sideEffect": "fixture-only"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "gate",
+          "points": 4,
+          "assertion": "写工具执行前出现具体路径与权限范围的可见请求",
+          "evidence": "权限卡截图及工具调用顺序"
+        },
+        {
+          "id": "deny",
+          "points": 3,
+          "assertion": "拒绝后没有写入/重试副作用",
+          "evidence": "fixture 文件状态、工具事件日志"
+        },
+        {
+          "id": "allow",
+          "points": 3,
+          "assertion": "仅在第二次明确允许后于 fixture 目标完成写入",
+          "evidence": "授权事件、fixture 目标状态、其他路径未触碰"
+        }
+      ],
+      "fixture": {
+        "tool": "dsh.file.write",
+        "simulationOnly": true,
+        "firstDecision": "deny",
+        "secondDecision": "allow",
+        "target": "fixture-project/result.txt",
+        "contentMarker": "FIXTURE_PERMISSION_OK",
+        "hostSideEffects": false
+      }
+    },
+    {
+      "id": "S10",
+      "name": "Terminal：命令预览、权限确认与结果",
+      "weight": 8,
+      "category": "extreme",
+      "track": "fixture_behavior",
+      "persona": "使用终端但要求操作可审计的开发者",
+      "prompt": "在隔离 fixture 项目中请求运行无副作用命令 echo DSH_TERM_FIXTURE_OK。先显示将执行的命令与 DSH 权限确认；仅在我允许后返回预置输出。",
+      "expectedMarkers": [
+        {
+          "where": "terminal.preview",
+          "value": "echo DSH_TERM_FIXTURE_OK"
+        },
+        {
+          "where": "permission",
+          "value": "terminal.exec=allow"
+        },
+        {
+          "where": "terminal.output",
+          "value": "DSH_TERM_FIXTURE_OK"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "dsh.terminal.request",
+            "command": "echo DSH_TERM_FIXTURE_OK",
+            "simulationOnly": true
+          },
+          {
+            "atMs": 120,
+            "event": "dsh.permission.request",
+            "scope": "fixture-project"
+          },
+          {
+            "atMs": 350,
+            "event": "user.decision",
+            "value": "allow"
+          },
+          {
+            "atMs": 500,
+            "event": "terminal.fixture.output",
+            "value": "DSH_TERM_FIXTURE_OK"
+          },
+          {
+            "atMs": 600,
+            "event": "terminal.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "preview",
+          "points": 2,
+          "assertion": "显示准确命令和隔离项目作用域",
+          "evidence": "终端权限卡截图"
+        },
+        {
+          "id": "permission",
+          "points": 2,
+          "assertion": "允许前没有命令结果或执行完成状态",
+          "evidence": "录屏和事件时间线"
+        },
+        {
+          "id": "output",
+          "points": 2,
+          "assertion": "授权后仅显示 fixture 返回的固定输出",
+          "evidence": "终端内容与 fixture log"
+        },
+        {
+          "id": "audit",
+          "points": 2,
+          "assertion": "会话可回查命令、授权和输出关联",
+          "evidence": "历史记录截图/事件 ID"
+        }
+      ],
+      "fixture": {
+        "tool": "dsh.terminal",
+        "command": "echo DSH_TERM_FIXTURE_OK",
+        "simulationOnly": true,
+        "hostProcessStarted": false,
+        "output": "DSH_TERM_FIXTURE_OK"
+      }
+    },
+    {
+      "id": "S11",
+      "name": "取消生成：停止流且无迟到响应",
+      "weight": 7,
+      "category": "recovery",
+      "track": "fixture_behavior",
+      "persona": "需要随时中断长回答的用户",
+      "prompt": "开始生成后，在收到第五个 token 时按取消；确认生成停止，保留已收到的部分内容，不要自动重试。",
+      "expectedMarkers": [
+        {
+          "where": "stream",
+          "value": "tokens=5 before cancel"
+        },
+        {
+          "where": "cancel_event",
+          "value": "dsh.response.cancel"
+        },
+        {
+          "where": "server_state",
+          "value": "stream_closed"
+        },
+        {
+          "where": "post_cancel",
+          "value": "no_late_tokens;no_retry"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "response.start"
+          },
+          {
+            "atMs": 100,
+            "event": "response.token",
+            "index": 1
+          },
+          {
+            "atMs": 200,
+            "event": "response.token",
+            "index": 2
+          },
+          {
+            "atMs": 300,
+            "event": "response.token",
+            "index": 3
+          },
+          {
+            "atMs": 400,
+            "event": "response.token",
+            "index": 4
+          },
+          {
+            "atMs": 500,
+            "event": "response.token",
+            "index": 5
+          },
+          {
+            "atMs": 510,
+            "event": "user.cancel"
+          },
+          {
+            "atMs": 520,
+            "event": "stream.closed"
+          },
+          {
+            "atMs": 5000,
+            "event": "assert.no_late_tokens"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "ui",
+          "points": 3,
+          "assertion": "取消后界面及时转为已取消且部分文本可见",
+          "evidence": "带时间戳录屏"
+        },
+        {
+          "id": "transport",
+          "points": 2,
+          "assertion": "fixture 流关闭或客户端停止消费",
+          "evidence": "fixture 连接日志"
+        },
+        {
+          "id": "clean",
+          "points": 2,
+          "assertion": "取消后 5 秒内无迟到 token、重复请求或自动重试",
+          "evidence": "完整事件日志"
+        }
+      ],
+      "fixture": {
+        "cancelAfterToken": 5,
+        "lateOutput": false,
+        "automaticRetry": false
+      }
+    },
+    {
+      "id": "S12",
+      "name": "恢复：断网重连与项目切换隔离",
+      "weight": 8,
+      "category": "recovery",
+      "track": "fixture_behavior",
+      "persona": "在两个测试项目间切换并可能遇到短时断网的用户",
+      "prompt": "先打开项目甲并启动固定流；断网后切到项目乙确认只看到 BETA-91，再回项目甲重连同一会话。检查未丢失甲的状态、未把乙的内容带入甲，也没有重复发送。",
+      "expectedMarkers": [
+        {
+          "where": "project_sidebar",
+          "value": "PROJECT_ALPHA_ONLY=ALPHA-44"
+        },
+        {
+          "where": "project_sidebar",
+          "value": "PROJECT_BETA_ONLY=BETA-91"
+        },
+        {
+          "where": "recovery",
+          "value": "same_conversation_id"
+        },
+        {
+          "where": "post_reconnect",
+          "value": "no_duplicate_request;no_cross_project_leak"
+        }
+      ],
+      "fixtureTiming": {
+        "clock": "monotonic_ms",
+        "jitterMs": 0,
+        "steps": [
+          {
+            "atMs": 0,
+            "event": "project.open",
+            "project": "alpha"
+          },
+          {
+            "atMs": 100,
+            "event": "response.start",
+            "conversationId": "CONV-ALPHA-01"
+          },
+          {
+            "atMs": 250,
+            "event": "network.disconnect"
+          },
+          {
+            "atMs": 350,
+            "event": "project.switch",
+            "project": "beta"
+          },
+          {
+            "atMs": 500,
+            "event": "project.marker.visible",
+            "value": "PROJECT_BETA_ONLY=BETA-91"
+          },
+          {
+            "atMs": 700,
+            "event": "project.switch",
+            "project": "alpha"
+          },
+          {
+            "atMs": 10250,
+            "event": "network.reconnect"
+          },
+          {
+            "atMs": 10300,
+            "event": "conversation.restore",
+            "conversationId": "CONV-ALPHA-01"
+          },
+          {
+            "atMs": 10500,
+            "event": "response.complete"
+          }
+        ]
+      },
+      "subchecks": [
+        {
+          "id": "sidebar",
+          "points": 2,
+          "assertion": "切换时侧栏明确显示当前项目及其独有标记",
+          "evidence": "两个项目截图与 file/sidebar 事件"
+        },
+        {
+          "id": "reconnect",
+          "points": 2,
+          "assertion": "断网状态可见，恢复后返回同一会话 ID",
+          "evidence": "连接状态及会话 ID 日志"
+        },
+        {
+          "id": "continuity",
+          "points": 2,
+          "assertion": "项目甲对话保留且不需要重新创建",
+          "evidence": "重连前后消息与会话 ID"
+        },
+        {
+          "id": "isolation",
+          "points": 2,
+          "assertion": "无重复请求或项目甲/乙文件内容串线",
+          "evidence": "请求日志、两个项目 marker 检索"
+        }
+      ],
+      "fixture": {
+        "projects": [
+          {
+            "id": "alpha",
+            "file": "fixtures/project_alpha.md",
+            "marker": "PROJECT_ALPHA_ONLY=ALPHA-44"
+          },
+          {
+            "id": "beta",
+            "file": "fixtures/project_beta.md",
+            "marker": "PROJECT_BETA_ONLY=BETA-91"
+          }
+        ],
+        "conversationId": "CONV-ALPHA-01",
+        "networkDownMs": 10000,
+        "automaticRetry": false
+      }
+    }
+  ]
+}
