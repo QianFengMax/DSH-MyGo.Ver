@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $base = 'E:\mygo-desktop-dsh'
 
 # 1) desktop state
-$f = Join-Path $base 'desktop.go'
+$f = Join-Path $base 'internal\app\desktop.go'
 $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)
 if (-not $t.Contains('completedSessions')) {
     $t = $t.Replace("	showArchived                             bool", "	showArchived                             bool`n	completedSessions, failedSessions        map[string]bool")
@@ -10,7 +10,7 @@ if (-not $t.Contains('completedSessions')) {
 [IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding($false)))
 
 # 2) runtime status marks
-$f = Join-Path $base 'runtime.go'
+$f = Join-Path $base 'internal\app\runtime.go'
 $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)
 $oldStart = @'
 	case "turn/start":
@@ -55,7 +55,7 @@ if ($t.Contains($oldStart)) { $t = $t.Replace($oldStart, $newStart); Write-Outpu
 [IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding($false)))
 
 # 3) sidebar dots
-$f = Join-Path $base 'official_sidebar.go'
+$f = Join-Path $base 'internal\app\official_sidebar.go'
 $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)
 $anchor = '			} else if pinned {'
 $dots = @'

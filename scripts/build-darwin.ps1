@@ -28,7 +28,7 @@ try {
  $resources=Join-Path $app 'Contents/Resources'
  New-Item -ItemType Directory -Path $macos,$resources -Force | Out-Null
  $env:GOOS='darwin'; $env:GOARCH=$Arch; $env:CGO_ENABLED='0'
- & $Go build -trimpath -ldflags "-s -w -X main.appVersion=$Version -X main.defaultAppUpdateURL=$UpdateURL -X github.com/egoist/mygo.production=1" -o (Join-Path $macos 'DSH-MyGo') .
+ & $Go build -trimpath -ldflags "-s -w -X dsh-mygo/internal/app.appVersion=$Version -X dsh-mygo/internal/app.defaultAppUpdateURL=$UpdateURL -X github.com/egoist/mygo.production=1" -o (Join-Path $macos 'DSH-MyGo') ./cmd/dsh-mygo
  if ($LASTEXITCODE -ne 0) { throw "macOS build failed: $LASTEXITCODE" }
  if (-not $ShellOnly) {
   $nativeManifest=Get-Content -LiteralPath (Join-Path $root 'third_party/mygo/plugins/terminal/mygo-plugin.json') -Raw | ConvertFrom-Json

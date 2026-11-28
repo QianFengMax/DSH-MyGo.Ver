@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $base = 'E:\mygo-desktop-dsh'
-$f = Join-Path $base 'official_sidebar.go'
+$f = Join-Path $base 'internal\app\official_sidebar.go'
 $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)
 
 $oldHover = @'

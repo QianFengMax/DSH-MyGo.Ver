@@ -286,7 +286,7 @@ async function closeBrowser(tab) {
 }
 async function switchProject(project, expectedSession) {
   const pid = child.pid
-  // main.go:92-103 forwards -project through the single-instance lock. It
+  // internal/app/app.go forwards -project through the single-instance lock. It
   // activates/selects on the existing main window; no picker or guessed API.
   command(app, launchArgs(project))
   assertAlive('project switch')
@@ -297,8 +297,8 @@ async function switchProject(project, expectedSession) {
 async function quitNormally() {
   quitInProgress = true
   try {
-    // official_titlestrip.go:123/139 -> quitApplication -> App.Quit. The e2e
-    // build bypasses the native confirmation (official_window.go:205-209).
+    // internal/app/official_titlestrip.go:123/139 -> quitApplication -> App.Quit. The e2e
+    // build bypasses the native confirmation (internal/app/official_window.go:205-209).
     await click('应用')
     const quit = await control('退出')
     try { drive('click', 'id=' + quit.id, '--timeout', '3s') } catch (error) {

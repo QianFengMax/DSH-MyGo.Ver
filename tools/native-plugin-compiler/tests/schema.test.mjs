@@ -1,7 +1,7 @@
 /**
  * np-schema layer: the slot domains and IR fields added so the official plugin
  * interface is a superset. Every assertion here is a field the runtime side
- * reads (`internal/nativeplugin/ir.go`); the shared parity documents in
+ * reads (`internal/plugins/nativeplugin/ir.go`); the shared parity documents in
  * `tests/native-plugin/fixtures/np-schema-parity` are read by the Go tests too
  * (`ir_schema_test.go`), so the two schemas cannot drift.
  */

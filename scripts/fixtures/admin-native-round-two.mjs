@@ -426,7 +426,7 @@ export async function checkNativeReviewTab(ctx) {
 // section's working-directory row. ui-jobs/README.zh.md:28: the background-jobs
 // section renders nothing until the Session has at least one job, and the panel
 // hides it together with its title. The Host roster is wired through
-// official_jobs_panel.go's jobsFromRuntime, so an empty Session shows the
+// internal/app/official_jobs_panel.go's jobsFromRuntime, so an empty Session shows the
 // official empty state (no section at all) rather than the old "not wired" note.
 export async function checkNativeSessionPanel(ctx) {
   const { nodes, label, actionable, waitFor, click, eventually, desktop, project, setStage } = ctx
@@ -458,7 +458,7 @@ export async function checkNativeSessionPanel(ctx) {
 // ui-jobs/README.zh.md:12,28,30,32,36,42 + JobsSection.module.css:84-97,234-242:
 // the section renders only once the Session has a job; one row is a 28px line
 // whose whole press area expands the retained-output panel. The roster is the
-// Host's `job.list` stream behind official_jobs_panel.go's jobsFromRuntime, so
+// Host's `job.list` stream behind internal/app/official_jobs_panel.go's jobsFromRuntime, so
 // the stage first asks the local model fixture for one `bash` call with
 // `run_in_background`, then reads that job back through the panel. A runtime
 // that composes no job service fails with the probed package evidence.
@@ -564,13 +564,13 @@ export async function checkNativeDocumentPreview(ctx) {
 // not settings navigation entries: the settings modal hides them
 // (packages/mygo-ui/sections.go:33-42 keeps DialogHidden), while the Plugins
 // page's 内置插件配置 group renders one card per served registration
-// (official_plugins_home.go:267-301, key plugin-config/<id>) and opens the same
-// settings page over the page (official_plugins_home.go:209-237). The official
+// (internal/app/official_plugins_home.go:267-301, key plugin-config/<id>) and opens the same
+// settings page over the page (internal/app/official_plugins_home.go:209-237). The official
 // registrations are ui-settings-subagent/src/client/index.ts:85-92 (order 10),
 // ui-settings-web-search:72-73 (20), ui-settings-agent-loop:47-48 (30) and
 // ui-settings-shell:44-53 (40). The overlay omits a contributed page's own
 // title because its navigation already names the page (SettingsForm.tsx:3-5;
-// official_settings_pages.go:44-51), so the title assertion is the card's row
+// internal/app/official_settings_pages.go:44-51), so the title assertion is the card's row
 // name before the overlay opens.
 const settingsPages = [
   {
@@ -638,7 +638,7 @@ export async function checkNativeSettingsPages(ctx) {
     }
 
     // The card opens the shared settings overlay on this page
-    // (official_plugins_home.go:209-219). The modal's navigation names the page;
+    // (internal/app/official_plugins_home.go:209-219). The modal's navigation names the page;
     // the contributed page draws only its one-liner and fields.
     drive('click', `id=${card.id}`, '--settle', '--timeout', '3s')
     await waitFor(settings, `${page.card} settings overlay`)
@@ -663,7 +663,7 @@ export async function checkNativeSettingsPages(ctx) {
     await waitFor(node => isField(field)(node) && node.value === String(next), `${field} reads back as ${next}`, settings)
 
     // 关闭 dismisses the settings shell; the Plugins page is the return
-    // destination (official_plugins_home.go:221-237).
+    // destination (internal/app/official_plugins_home.go:221-237).
     await click('关闭', settings)
     await eventually(() => !nodes().some(settings), `${page.card} overlay returns to the Plugins page`, desktop(), 10_000)
     await waitFor(node => node.role === 'button' && node.key === `plugin-config/${page.id}`, `${page.card} card restored after the overlay`, undefined, 15_000)

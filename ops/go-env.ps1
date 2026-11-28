@@ -44,9 +44,9 @@ function global:Invoke-MyGoBuild {
     Push-Location $workspaceRoot
     try {
         if ($Automation) {
-            & go build -tags e2e -o $output . 2>&1 | ForEach-Object { $_ }
+            & go build -tags e2e -o $output ./cmd/dsh-mygo 2>&1 | ForEach-Object { $_ }
         } else {
-            & go build -trimpath -ldflags '-s -w -H windowsgui -X github.com/egoist/mygo.production=1' -o $output . 2>&1 | ForEach-Object { $_ }
+            & go build -trimpath -ldflags '-s -w -H windowsgui -X github.com/egoist/mygo.production=1' -o $output ./cmd/dsh-mygo 2>&1 | ForEach-Object { $_ }
         }
         $code = $LASTEXITCODE
         if ($code -eq 0) {

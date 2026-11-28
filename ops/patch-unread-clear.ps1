@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $base = 'E:\mygo-desktop-dsh'
-$f = Join-Path $base 'official_session.go'
+$f = Join-Path $base 'internal\app\desktop.go'
 if (Test-Path $f) { $target = $f } else {
-    $target = Get-ChildItem -LiteralPath $base -Filter '*.go' | Where-Object {
+    $target = Get-ChildItem -LiteralPath (Join-Path $base 'internal\app') -Filter '*.go' | Where-Object {
         (Get-Content -LiteralPath $_.FullName -Raw) -match 'func \(a \*desktop\) openSession\('
     } | Select-Object -First 1 -ExpandProperty FullName
 }

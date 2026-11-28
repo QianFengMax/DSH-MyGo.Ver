@@ -14,16 +14,28 @@ $patterns = @(
     ([char]0x516D + [char]0x8DDF)          # 六?
 )
 $extensions = @('.go', '.md', '.mjs', '.ps1')
-$excludedDirs = @('\\\.research\\', '\\\.temp\\', '\\\.tmp\\', '\\\.gocache\\', '\\\.gomodcache\\', '\\\.gotmp\\', '\\third_party\\', '\\node_modules\\', '\\dist\\', '\\\.recover\\')
-$files = Get-ChildItem -Path $Root -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object {
-        $path = $_.FullName
+$excludedDirs = @('\\\.research\\', '\\\.cache\\', '\\\.pnpm-store\\', '\\\.tmpaudit[^\\]*\\', '\\\.temp\\', '\\\.tmp\\', '\\\.gocache\\', '\\\.gomodcache\\', '\\\.gotmp\\', '\\third_party\\', '\\node_modules\\', '\\dist\\', '\\\.recover\\')
+function Get-EncodingSourceFiles([string]$Directory) {
+    foreach ($entry in Get-ChildItem -LiteralPath $Directory -ErrorAction SilentlyContinue) {
+        $path = $entry.FullName
+        if ($entry.PSIsContainer) { $path += [IO.Path]::DirectorySeparatorChar }
         $excluded = $false
         foreach ($pattern in $excludedDirs) {
             if ($path -match $pattern) { $excluded = $true; break }
         }
-        (-not $excluded) -and ($extensions -contains $_.Extension.ToLowerInvariant())
+        if ($excluded) { continue }
+        if ($entry.PSIsContainer) {
+            # Prune excluded trees before descending, rather than enumerating
+            # millions of cache/dependency files and filtering them afterwards.
+            if (-not ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                Get-EncodingSourceFiles $entry.FullName
+            }
+        } elseif ($extensions -contains $entry.Extension.ToLowerInvariant()) {
+            $entry
+        }
     }
+}
+$files = @(Get-EncodingSourceFiles $Root)
 $bad = New-Object System.Collections.ArrayList
 foreach ($file in $files) {
     try {

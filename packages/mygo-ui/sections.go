@@ -6,7 +6,7 @@ package mygoui
 import (
 	"github.com/egoist/mygo/ui"
 
-	"dsh-mygo/internal/kernel/slots"
+	"dsh-mygo/internal/plugins/kernel/slots"
 )
 
 // ID is the surface identity published in mygo.plugin.json.

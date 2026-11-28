@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { officialModule, resolveNativeProfile } from '../../internal/dsh/native_profile.mjs'
+import { officialModule, resolveNativeProfile } from '../../internal/host/dsh/native_profile.mjs'
 
 const args = process.argv.slice(2)
 const option = name => { const i = args.indexOf(name); assert.ok(i >= 0 && args[i + 1], name + ' is required'); return args[i + 1] }

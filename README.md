@@ -97,7 +97,30 @@ Get-FileHash .\DSH-MyGo-Setup-<版本>.exe -Algorithm SHA256
 ```powershell
 git clone https://github.com/sakikoTGW/DSH-MyGo.Ver
 cd DSH-MyGo.Ver
-go build -o DSH-MyGo.exe .
+go build -o DSH-MyGo.exe ./cmd/dsh-mygo
+```
+
+源码结构（构建入口与职责边界）：
+
+```text
+cmd/dsh-mygo/                 main 入口
+internal/app/                 应用装配，以及仍与 desktop 耦合的界面/应用集成
+internal/features/            conversation、sidebar、rightbar、plugins 功能
+internal/core/                commandcatalog、sessionlayer、sessionstate、shortcuts、workspace
+internal/host/                dsh、hostbridge、exportbridge、openinapp
+internal/plugins/             kernel、nativeplugin、pluginmanifest、slotsapi、storeapi、slotrender
+internal/ui/                  commandui、contextmenus、entrycustom、locale、artwork
+internal/platform/            平台适配
+assets/                       内置素材
+packages/                     相关包与协议资料
+tools/ scripts/ ops/          工具、验收脚本与运维入口
+```
+
+会话状态、快捷键、语言与桌面词典、图标、敏感信息处理、trajectory ledger 和请求匹配已提取到各自子包。`internal/app/` 保留应用装配及尚未拆开的 desktop 集成。架构检查会拦截反向依赖、未知源码目录和根目录 Go 文件。SDK 集成测试需设置 `DSH_MYGO_RUNTIME_ROOT`（已解包的 SDK 目录）和 `DSH_MYGO_TEST_NODE`（Node 可执行文件）。常用验证命令：
+
+```powershell
+go test ./...
+.\ops\check-green.cmd
 ```
 
 打安装包需要 NSIS，并且指定要一起打包的 SDK 运行时目录：

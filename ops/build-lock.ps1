@@ -84,11 +84,12 @@ while ($true) {
 try {
     "acquired: $Resource by $Owner"
     $effective = $ScriptBlock
-    if ($null -eq $effective) {
+    $builtIn = $null -eq $effective
+    if ($builtIn) {
         switch ($Preset) {
             'canonical-build' {
                 $effective = {
-                    # Snapshot the root package first: the encoding incident left no
+                    # Snapshot the app package first: the encoding incident left no
                     # recoverable copy newer than the last snapshot.
                     & (Join-Path (Split-Path -Parent $PSScriptRoot) 'ops\snapshot.ps1')
                     $exe = Invoke-MyGoBuild -Canonical -Automation
@@ -114,7 +115,14 @@ try {
             }
         }
     }
-    if ($null -ne $effective) { & $effective }
+    if ($null -ne $effective) {
+        if ($builtIn) {
+            Push-Location $workspaceRoot
+            try { & $effective } finally { Pop-Location }
+        } else {
+            & $effective
+        }
+    }
 } finally {
     Remove-Item -LiteralPath $lockPath -Recurse -Force -ErrorAction SilentlyContinue
     "released: $Resource"

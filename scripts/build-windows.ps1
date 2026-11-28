@@ -20,9 +20,9 @@ try {
  $OutputDir=[IO.Path]::GetFullPath($OutputDir)
  New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
  $output=Join-Path $OutputDir $(if ($Automation) {'DSH-MyGo-automation.exe'} else {'DSH-MyGo.exe'})
- $flags="-s -w -X main.appVersion=$Version -X main.defaultAppUpdateURL=$UpdateURL -X github.com/egoist/mygo.production=1"
+ $flags="-s -w -X dsh-mygo/internal/app.appVersion=$Version -X dsh-mygo/internal/app.defaultAppUpdateURL=$UpdateURL -X github.com/egoist/mygo.production=1"
  if (-not $Automation) { $flags+=' -H windowsgui' }
- if ($Automation) { & $Go build -trimpath -tags e2e -ldflags $flags -o $output . } else { & $Go build -trimpath -ldflags $flags -o $output . }
+ if ($Automation) { & $Go build -trimpath -tags e2e -ldflags $flags -o $output ./cmd/dsh-mygo } else { & $Go build -trimpath -ldflags $flags -o $output ./cmd/dsh-mygo }
  if ($LASTEXITCODE -ne 0) { throw "Go build failed with exit code $LASTEXITCODE." }
  $nativeCache=$env:LOCALAPPDATA
  try {

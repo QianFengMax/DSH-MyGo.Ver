@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"dsh-mygo/internal/dsh"
+	"dsh-mygo/internal/host/dsh"
 )
 
 type seedResult struct {

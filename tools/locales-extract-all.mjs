@@ -1,7 +1,7 @@
 // Generate the non-English UI dictionaries from the official client bundles.
 // Usage: node --expose-internals tools/locales-extract-all.mjs [--check]
 // Source: .research/upstream/dsh-full/packages/client/*/lib/client.js.
-// Output: official_locale_languages.go (ja/es/fr/de/ru/pt + package-scoped maps).
+// Output: internal/ui/locale/languages_generated.go (ja/es/fr/de/ru/pt + package-scoped maps).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -15,7 +15,7 @@ try { acorn = require('acorn'); } catch { acorn = require('internal/deps/acorn/a
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const source = join(repo, '.research', 'upstream', 'dsh-full', 'packages', 'client');
-const target = join(repo, 'official_locale_languages.go');
+const target = join(repo, 'internal', 'ui', 'locale', 'languages_generated.go');
 const check = process.argv.includes('--check');
 assert(existsSync(source), 'Missing the official client source tree: ' + source);
 
@@ -161,7 +161,7 @@ const entries = (items, indent = '\t') => items.map(([zh, translated]) => indent
 const begin = '// BEGIN GENERATED OFFICIAL LANGUAGES';
 const end = '// END GENERATED OFFICIAL LANGUAGES';
 const chunks = [
-  'package main', '', begin,
+  'package locale', '', begin,
   '// Literal zh/<language> dictionary pairs, generated from the official client',
   '// bundles by tools/locales-extract-all.mjs; do not edit by hand.',
 ];

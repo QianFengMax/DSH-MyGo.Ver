@@ -3,7 +3,7 @@ package mygoui
 import (
 	"strings"
 
-	"dsh-mygo/internal/kernel/slots"
+	"dsh-mygo/internal/plugins/kernel/slots"
 	"github.com/egoist/mygo/ui"
 )
 

@@ -1,4 +1,4 @@
-﻿# 一行检查共享树是否可提交（绿线规则）。所有 agent 结束本轮前必须跑一次。
+# Check that the shared tree is buildable before ending an agent turn.
 $ErrorActionPreference = 'Stop'
 $workspaceRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'go-env.ps1')
@@ -6,9 +6,12 @@ Push-Location $workspaceRoot
 try {
     $files = @()
     $files += Get-ChildItem -Path (Join-Path $workspaceRoot '*.go') -File | ForEach-Object { $_.FullName }
-    $files += Get-ChildItem -Path (Join-Path $workspaceRoot 'internal') -Recurse -Filter '*.go' -File |
-        Where-Object { $_.FullName -notmatch '\\.research\\' } | ForEach-Object { $_.FullName }
-    # 0 字节 / 只有 package 行的占位文件曾让整包不编译（marquee.go 事故）。
+    foreach ($directory in @('cmd', 'internal', 'packages', 'assets', 'testdata', 'tools', 'scripts')) {
+        $files += Get-ChildItem -Path (Join-Path $workspaceRoot $directory) -Recurse -Filter '*.go' -File |
+            Where-Object { $_.FullName -notmatch '\\(node_modules|dist|\.cache|\.research)\\' } |
+            ForEach-Object { $_.FullName }
+    }
+    # Reject empty/package-only stubs that previously broke the entire package.
     foreach ($file in $files) {
         if ((Get-Item -LiteralPath $file).Length -lt 30) {
             Write-Host "RED empty stub: $file" -ForegroundColor Red
@@ -17,7 +20,7 @@ try {
     }
     # Mojibake gate: writing a UTF-8 Go file through Set-Content/Add-Content/Out-File
     # re-encodes Chinese text (GBK round-trip) and silently breaks literals.
-    $mojibake = Select-String -Path $files -Pattern '[\uFFFD]|鍙|鐨|閿|閼|鑽|鈧|锛|鍜|銆|銇|鎴|鍏|涓' -Encoding utf8 -ErrorAction SilentlyContinue
+    $mojibake = Select-String -Path $files -Pattern '[\uFFFD]|\u9359|\u9428|\u95BF|\u95BC|\u947D|\u9227|\u951B|\u935C|\u9286|\u9287|\u93B4|\u934F|\u6D93' -Encoding utf8 -ErrorAction SilentlyContinue
     if ($mojibake) {
         Write-Host "RED mojibake (rebuild the file from a snapshot; never Set-Content a .go file):" -ForegroundColor Red
         $mojibake | Select-Object -First 8 | ForEach-Object { Write-Host "  $($_.Path):$($_.LineNumber)" }
@@ -42,6 +45,12 @@ try {
             exit 1
         }
     }
+    $architecture = & go run ./tools/check-architecture 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $architecture | ForEach-Object { Write-Host "  $_" }
+        exit 1
+    }
+    $architecture | ForEach-Object { Write-Host $_ }
     $build = & go build ./... 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-Host "RED build" -ForegroundColor Red
