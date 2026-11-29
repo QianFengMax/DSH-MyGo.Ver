@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=DSH-MyGo
+Name[zh_CN]=DSH-MyGo 桌面端
+GenericName=DeepSeek Harness desktop
+GenericName[zh_CN]=DeepSeek Harness 桌面端
+Comment=Native desktop shell for DeepSeek Harness (Linux build)
+Comment[zh_CN]=DeepSeek Harness 的原生桌面端（Linux 自建版）
+Exec=@APP_DIR@/run-dsh-mygo.sh %U
+Icon=@APP_DIR@/share/icons/hicolor/512x512/apps/dsh-mygo.png
+Terminal=false
+Categories=Development;
+Keywords=DSH;DeepSeek;Harness;AI;agent;terminal;
+Keywords[zh_CN]=智能体;会话;终端;模型;
+StartupNotify=true
+StartupWMClass=dsh-mygo
+MimeType=x-scheme-handler/dsh-mygo;

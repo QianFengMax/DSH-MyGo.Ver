@@ -84,3 +84,46 @@ name the installed DSH project」。三处问题，已在这一版修掉：
 
 `internal/app/install_test.go` 覆盖：空目录不算运行时、`profile-boot.js` 是目录不算、
 环境变量优先、`runtimes/<版本>` 里取最新、项目状态目录（十六进制名）不会被误认。
+## 第三个缺陷：Linux 上整个设置页报「runtime exited before ready」
+
+装好之后每个设置页都返回：
+
+```text
+无法读取设置：dsh: runtime exited before ready: EOF
+（bridge: dsh: fatal uncaught exception:PlatformFailure [Error]: Platform service is unavailable
+  … createNativePlatform (native_platform.mjs:75) … bridge.mjs:834）
+```
+
+不是设置页的问题。`native_platform.mjs` 在构造时就要求 `process.platform` 是
+`win32` 或 `darwin`，否则直接抛 —— 而这个构造发生在 administration 运行时**启动途中**，
+一抛整个运行时进程就死，于是所有复用该宿主的页面一起报废（报的却是 EOF）。
+
+用量/充值这两个 Platform 文档本来就是签名版 Windows/macOS 客户端的功能；在不支持的
+系统上，现在把「不支持」降级成服务级的能力差别，而不是构造期异常：
+
+- 服务照常构造，`prepare()` 稳定返回 `platform/unavailable` 与一句说明；
+- `close()` 之后返回 `platform/closed`，与既有语义一致；
+- win32/darwin 路径完全没变，账号服务缺失仍然是构造期失败。
+
+`internal/host/dsh/native_platform.test.mjs` 新增两条用例：不支持的平台降级且能关闭、
+受支持平台仍然要求账号服务。
+
+## 安装与 GNOME 入口
+
+```bash
+bash scripts/install-linux-desktop.sh [已解压的包目录]
+```
+
+写入位置（全部在用户自己的目录里）：
+
+| 路径 | 内容 |
+| --- | --- |
+| `~/AIWORK/Applications/DSH-MyGo/dsh-mygo` | 二进制 |
+| `~/AIWORK/Applications/DSH-MyGo/run-dsh-mygo.sh` | 启动器：找 SDK、把 TMPDIR/XDG_CACHE_HOME 指到可写目录、失败写日志 |
+| `~/AIWORK/Applications/DSH-MyGo/data` | 默认数据目录（`-state`），日志在 `data/logs` |
+| `~/.local/share/applications/dsh-mygo.desktop` | GNOME 应用入口（由 `.desktop.in` 展开绝对路径） |
+| `~/.local/share/icons/hicolor/<size>/apps/dsh-mygo.png` | 图标，从 `assets/official/AppIcon.icns` 导出 |
+
+启动器刻意不把 `TMPDIR` 留在 `/tmp`：这台机器的 `/run/user/1000` 与部分缓存目录
+只读，GTK 加载图标失败会直接 `SIGABRT`（第一次跑就是这么崩的），日志里是一串
+`gdk-pixbuf-glycin-tmp… 只读文件系统`。
