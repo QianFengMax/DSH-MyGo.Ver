@@ -36,6 +36,10 @@ func (a *desktop) startProjectRuntime(path string) (*projectRuntime, error) {
 	if a.pending == nil {
 		a.pending = map[string]*interaction{}
 	}
+	// A runtime can disappear between launch and the first connect (an update
+	// replaced it, a portable archive moved). Re-discover once before handing the
+	// host a root it will reject.
+	a.ensureRuntimeDir()
 	runtime := &projectRuntime{active: map[string]struct{}{}, ready: make(chan struct{}), startupErr: context.Canceled}
 	a.runtimes[path] = runtime
 	cfg := dsh.Config{RuntimeRoot: a.runtimeDir, NodePath: a.node, StateDir: runtimeStateDir(a.stateDir, path), ManagementStateDir: filepath.Join(a.stateDir, "admin"), WorkingDirectory: path, InheritProviderCredentials: a.providerEnv, PermissionMode: a.permissionMode, HeapMB: config.HeapMB, ProxyURL: config.ProxyURL}
@@ -56,7 +60,13 @@ func (a *desktop) startProjectRuntime(path string) (*projectRuntime, error) {
 				delete(a.runtimes, path)
 				if a.project.Path == path {
 					a.connecting = false
-					a.notice = "DSH 启动失败。" + err.Error()
+					// Name the fix when the runtime itself is what is missing; every
+					// other host failure keeps its own diagnostic.
+					if !isInstalledRuntimeRoot(a.runtimeDir) {
+						a.notice = a.runtimeUnavailableNotice()
+					} else {
+						a.notice = "DSH 启动失败。" + err.Error()
+					}
 				}
 			} else {
 				installed = true

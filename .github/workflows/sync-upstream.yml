@@ -1,0 +1,87 @@
+name: sync-upstream
+
+# Keeps this fork on top of sakikoTGW/DSH-MyGo.Ver and rebuilds the Linux
+# binaries whenever upstream moves. The merge is a fast-forward when possible
+# and a recorded merge commit otherwise; the build only runs when main changed.
+
+on:
+  schedule:
+    # 北京时间每天 03:25 -> UTC 19:25（前一天）
+    - cron: "25 19 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "Upstream ref to sync from"
+        type: string
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: merge-upstream
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream
+        id: merge
+        env:
+          UPSTREAM_REPO: sakikoTGW/DSH-MyGo.Ver
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          git config user.name 'upstream-sync[bot]'
+          git config user.email 'upstream-sync@users.noreply.github.com'
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --no-tags upstream "${UPSTREAM_REF}"
+          TARGET="upstream/${UPSTREAM_REF}"
+          echo "upstream tip: $(git rev-parse --short "$TARGET")"
+          BEFORE=$(git rev-parse HEAD)
+          if git merge-base --is-ancestor "$TARGET" HEAD; then
+            echo already-up-to-date
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "sha=$BEFORE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git merge --no-edit --no-ff --allow-unrelated-histories "$TARGET"; then
+            git merge --abort || true
+            echo '::error title=Upstream merge conflict::Manual merge required: fetch upstream and merge it into the fork.'
+            exit 1
+          fi
+          AFTER=$(git rev-parse HEAD)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$AFTER" >> "$GITHUB_OUTPUT"
+          git log --oneline "$BEFORE..$AFTER" | head -20
+          git push origin "HEAD:${{ github.event.repository.default_branch }}"
+
+  build:
+    name: build-after-sync
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      publish: true
+    permissions:
+      contents: write
+
+  summarize:
+    name: summarize
+    needs: [sync, build]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Report
+        run: |
+          echo "changed=${{ needs.sync.outputs.changed }} sha=${{ needs.sync.outputs.sha }} build=${{ needs.build.result }}"

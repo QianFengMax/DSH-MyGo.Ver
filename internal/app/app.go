@@ -75,16 +75,17 @@ func run() error {
 	}
 	if app.runtimeDir == "" {
 		// A runtime installed by the in-app updater wins over discovery: the
-		// explicit -runtime flag still overrides it.
+		// explicit -runtime flag still overrides it. The saved preference is
+		// validated like any other candidate — a stale path to a deleted or
+		// half-installed runtime must fall through to discovery instead of
+		// poisoning every later host start.
 		app.loadClientPreferences()
-		if preferred := app.settings.runtimeDirPreference; preferred != "" {
-			if _, err := os.Stat(filepath.Join(preferred, "package.json")); err == nil {
-				app.runtimeDir = preferred
-			}
+		if preferred := app.settings.runtimeDirPreference; isInstalledRuntimeRoot(preferred) {
+			app.runtimeDir = preferred
 		}
 	}
 	if app.runtimeDir == "" {
-		app.runtimeDir = discoverRuntime()
+		app.runtimeDir = discoverRuntime(absoluteState)
 	}
 	transparent, material := app.prepareHostDisplayWindow(runtime.GOOS)
 	mygo.App.WhenReady(func() {
