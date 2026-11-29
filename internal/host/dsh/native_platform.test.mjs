@@ -242,3 +242,21 @@ test("an account watch failure invalidates the active document and fails closed"
   assert.deepEqual(f.events, [{ type: "platform-invalidated", raw: { generation: document.generation } }]);
   await assert.rejects(f.service.prepare("usage", META), e => safeFailure(e, "platform/unavailable"));
 });
+test("an unsupported desktop platform degrades instead of failing construction", async () => {
+  const service = createNativePlatform({ get: () => { throw new Error("must not be consulted"); } }, {
+    emitEvent: () => {}, platformClientHeaders: () => ({ "x-client-locale": "en_US" }), platform: "linux",
+  });
+  await assert.rejects(service.prepare("usage", META), e => safeFailure(e, "platform/unavailable"));
+  service.release(1);
+  await service.close();
+  await assert.rejects(service.prepare("usage", META), e => safeFailure(e, "platform/closed"));
+});
+
+test("a supported desktop platform still requires the account service", () => {
+  assert.throws(
+    () => createNativePlatform({ get: () => { throw new Error("missing"); } }, {
+      emitEvent: () => {}, platformClientHeaders: () => ({}), platform: "win32",
+    }),
+    e => safeFailure(e, "platform/unavailable"),
+  );
+});

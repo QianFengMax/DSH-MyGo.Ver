@@ -1,5 +1,6 @@
 /** Private Host preparation for account-owned Platform documents; never register as an account RPC. */
 const METADATA_KEYS = ["version", "locale", "timezoneOffsetSeconds"];
+const DESKTOP_PLATFORMS = ["win32", "darwin"];
 const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u;
 
 class PlatformFailure extends Error {
@@ -71,8 +72,26 @@ function sameSession(previous, next) {
  * @returns prepare/release/close methods; only the administration transport may use prepare.
  */
 export function createNativePlatform(root, { emitEvent, platformClientHeaders, platform = process.platform }) {
-  if (typeof emitEvent !== "function" || typeof platformClientHeaders !== "function" || !["win32", "darwin"].includes(platform)) {
+  if (typeof emitEvent !== "function" || typeof platformClientHeaders !== "function") {
     throw failure("unavailable", "Platform service is unavailable");
+  }
+  // Platform documents (usage, top-up) are a feature of the signed Windows and
+  // macOS desktop clients. Another OS is a supported configuration, not a
+  // broken one: the service answers every preparation with platform/unavailable
+  // so Settings keeps loading, instead of throwing here and taking the whole
+  // administration runtime down with it (the shell then reports every page as
+  // "runtime exited before ready").
+  if (!DESKTOP_PLATFORMS.includes(platform)) {
+    let closed = false;
+    const unsupported = () => failure("unavailable",
+      "Platform documents are available in the Windows and macOS desktop clients only");
+    return {
+      async prepare() {
+        throw closed ? failure("closed", "Platform service is closed") : unsupported();
+      },
+      release() {},
+      async close() { closed = true; },
+    };
   }
   let account;
   try { account = root.get("deepseekAccount"); }
