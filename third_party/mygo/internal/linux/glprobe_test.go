@@ -49,16 +49,16 @@ func TestGPUDevice(t *testing.T) {
 	}
 }
 func TestGLFlavorIsRecordedOnce(t *testing.T) {
-	saved := glFlavor
-	t.Cleanup(func() { glFlavor = saved })
-	glFlavor = struct {
-		once  sync.Once
-		known bool
-		es    bool
-	}{}
+	// Read the fields instead of copying the struct: it holds a sync.Once.
+	glFlavor.once = sync.Once{}
+	glFlavor.known, glFlavor.es = false, false
+	t.Cleanup(func() {
+		glFlavor.once = sync.Once{}
+		glFlavor.known, glFlavor.es = false, false
+	})
 	setGLFlavor(true)
 	if !glFlavor.known || !glFlavor.es {
-		t.Fatalf("first choice not recorded: %+v", glFlavor)
+		t.Fatalf("first choice not recorded: known=%v es=%v", glFlavor.known, glFlavor.es)
 	}
 	// A later window must use the flavor the probe decided, not override it.
 	setGLFlavor(false)

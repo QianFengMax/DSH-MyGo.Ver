@@ -99,8 +99,13 @@ type settingsState struct {
 	developerTools              bool
 	pendingRuntimeDir           string
 	runtimeDirPreference        string
-	shortcutsOpen               bool
-	shortcutsQuery              string
+	// renderMode is the desktop own choice of GL renderer: auto probes
+	// once, gpu forces hardware, cpu forces software.
+	renderMode string
+	// renderProbe remembers what the probe found, so the row can say what draws.
+	renderProbe    renderProbeView
+	shortcutsOpen  bool
+	shortcutsQuery string
 	// modelSetupDismissed holds the provider routes whose first-run setup card
 	// the user closed: dismissal is the card's own state, so the provider falls
 	// back to an ordinary row for the rest of the session and reopens through
@@ -1274,12 +1279,14 @@ func (a *desktop) loadClientPreferences() {
 		return
 	}
 	var p struct {
-		Theme           string `json:"theme"`
-		Locale          string `json:"locale"`
-		UpdateChannel   string `json:"updateChannel"`
-		DeveloperTools  bool   `json:"developerTools"`
-		RuntimeDir      string `json:"runtimeDir"`
-		OpenInAppChoice string `json:"openInAppChoice"`
+		Theme           string          `json:"theme"`
+		Locale          string          `json:"locale"`
+		UpdateChannel   string          `json:"updateChannel"`
+		DeveloperTools  bool            `json:"developerTools"`
+		RuntimeDir      string          `json:"runtimeDir"`
+		OpenInAppChoice string          `json:"openInAppChoice"`
+		RenderMode      string          `json:"renderMode,omitempty"`
+		RenderProbe     renderProbeView `json:"renderProbe,omitempty"`
 	}
 	if json.Unmarshal(data, &p) != nil {
 		return
@@ -1296,17 +1303,26 @@ func (a *desktop) loadClientPreferences() {
 	a.settings.developerTools = p.DeveloperTools
 	a.settings.runtimeDirPreference = p.RuntimeDir
 	a.settings.openInAppChoice = p.OpenInAppChoice
+	switch p.RenderMode {
+	case renderModeGPU, renderModeCPU:
+		a.settings.renderMode = p.RenderMode
+	default:
+		a.settings.renderMode = renderModeAuto
+	}
+	a.settings.renderProbe = p.RenderProbe
 }
 func (a *desktop) saveClientPreferences() {
 	a.loadClientPreferences()
 	data, err := json.MarshalIndent(struct {
-		Theme           string `json:"theme"`
-		Locale          string `json:"locale"`
-		UpdateChannel   string `json:"updateChannel"`
-		DeveloperTools  bool   `json:"developerTools"`
-		RuntimeDir      string `json:"runtimeDir,omitempty"`
-		OpenInAppChoice string `json:"openInAppChoice,omitempty"`
-	}{a.settings.theme, a.settings.locale, a.settings.updateChannel, a.settings.developerTools, a.settings.runtimeDirPreference, a.settings.openInAppChoice}, "", "  ")
+		Theme           string          `json:"theme"`
+		Locale          string          `json:"locale"`
+		UpdateChannel   string          `json:"updateChannel"`
+		DeveloperTools  bool            `json:"developerTools"`
+		RuntimeDir      string          `json:"runtimeDir,omitempty"`
+		OpenInAppChoice string          `json:"openInAppChoice,omitempty"`
+		RenderMode      string          `json:"renderMode,omitempty"`
+		RenderProbe     renderProbeView `json:"renderProbe,omitempty"`
+	}{a.settings.theme, a.settings.locale, a.settings.updateChannel, a.settings.developerTools, a.settings.runtimeDirPreference, a.settings.openInAppChoice, a.settings.renderMode, a.settings.renderProbe}, "", "  ")
 	if err == nil {
 		err = writeStateFile(a.preferencesPath(), data, 0o600)
 	}

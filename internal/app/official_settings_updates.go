@@ -148,6 +148,7 @@ func fetchPublishedRuntimeVersion(channel string) (string, error) {
 // settingsDesktopRows renders the desktop-owned General rows: update channel,
 // current version with its update action, and the developer tools toggle.
 func (a *desktop) settingsDesktopRows(c *ui.Context) {
+	a.settingsRenderRow(c)
 	a.settingsChannelRow(c)
 	a.settingsVersionRow(c)
 }

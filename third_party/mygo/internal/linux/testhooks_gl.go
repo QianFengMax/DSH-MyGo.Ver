@@ -79,7 +79,7 @@ func TestProbeGL() (renderer, failure string, freed func() bool) {
 	// GObject clears the location as it finalizes the window. It stays
 	// allocated: a window GDK still had when the test ended may go later.
 	var location ptr
-	renderer, failure = probeGLWith(func(win ptr) {
+	renderer, failure, _ = probeGLWith(func(win ptr) {
 		location = malloc0(8)
 		*slot(location, 0) = win
 		addWeakPointer(win, location)

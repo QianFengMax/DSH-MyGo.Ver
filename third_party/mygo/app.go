@@ -45,21 +45,46 @@ const (
 	DMABUFRendererAuto DMABUFRenderer = "auto"
 )
 
+// NativeUIMode says how native UI draws on Linux: with the GPU, or on the CPU.
+//
+// The default, NativeUIModeAuto, probes once per application start and uses the
+// GPU whenever a context reports a hardware renderer, falling back to the CPU
+// when it does not. A GPU that implements only OpenGL ES, as most ARM SoCs do,
+// is the case the probe exists for: asking for desktop OpenGL there is answered
+// by Mesa's software renderer instead of failing, so the flavor a GPU draws with
+// has to be found rather than assumed.
+type NativeUIMode string
+
+// NativeUI modes.
+const (
+	// NativeUIModeAuto probes the machine: hardware when a context reports a
+	// GPU renderer, the CPU otherwise. The probed renderer is reported to
+	// Application.OnRenderProbed so an app can remember the answer.
+	NativeUIModeAuto NativeUIMode = "auto"
+	// NativeUIModeGPU draws with the GPU, and reports a failure instead of
+	// quietly drawing on the CPU when it cannot.
+	NativeUIModeGPU NativeUIMode = "gpu"
+	// NativeUIModeCPU draws on the CPU, as a machine without a usable GPU does.
+	NativeUIModeCPU NativeUIMode = "cpu"
+)
+
 // Application controls the event loop and the lifecycle of the process.
 // Use the App singleton.
 type Application struct {
-	mu        sync.Mutex
-	name      string
-	version   string
-	policy    ActivationPolicy
-	dmabuf    DMABUFRenderer
-	running   bool
-	ready     bool
-	readyCh   chan struct{}
-	whenReady []func()
-	menu      *Menu
-	menuSet   bool
-	paths     map[PathName]string
+	mu             sync.Mutex
+	name           string
+	version        string
+	policy         ActivationPolicy
+	dmabuf         DMABUFRenderer
+	nativeUI       NativeUIMode
+	onRenderProbed func(RenderProbe)
+	running        bool
+	ready          bool
+	readyCh        chan struct{}
+	whenReady      []func()
+	menu           *Menu
+	menuSet        bool
+	paths          map[PathName]string
 	// stateStore is the WindowStateStore, or nil for the file.
 	stateStore WindowStateStore
 	finished   sync.Once
@@ -135,7 +160,16 @@ func (a *Application) Run() error {
 		Name:             a.Name(),
 		ActivationPolicy: string(a.ActivationPolicy()),
 		DMABUFRenderer:   string(a.dmabuf),
+		NativeUIMode:     string(a.nativeUI),
 		Background:       devBackground,
+		RenderProbed: func(p platform.RenderProbe) {
+			a.mu.Lock()
+			fn := a.onRenderProbed
+			a.mu.Unlock()
+			if fn != nil {
+				fn(RenderProbe{Hardware: p.Hardware, Renderer: p.Renderer, Failure: p.Failure, ES: p.ES})
+			}
+		},
 	}); err != nil {
 		return err
 	}
@@ -483,6 +517,59 @@ func (a *Application) SetActivationPolicy(p ActivationPolicy) {
 	if running {
 		onMain(func() { backend().App().SetActivationPolicy(string(p)) })
 	}
+}
+
+// RenderProbe is what the first window of native UI found when it asked the
+// machine how it draws. It is reported once per process, so an app can persist
+// the answer and pass it back as NativeUIModeGPU or NativeUIModeCPU next time
+// instead of probing again.
+type RenderProbe struct {
+	// Hardware reports whether a GtkGLArea draws with a GPU renderer.
+	Hardware bool
+	// Renderer is GL_RENDERER of the context that was chosen, such as
+	// "FD740" or "llvmpipe (LLVM 21.1.8, 128 bits)". Empty when no context
+	// could be made at all.
+	Renderer string
+	// Failure is why no hardware context was available, when the probe could
+	// say: a missing GDK symbol, a display without OpenGL, and so on.
+	Failure string
+	// ES reports whether the chosen context was OpenGL ES rather than desktop
+	// OpenGL. A GPU that only offers OpenGL ES draws through it.
+	ES bool
+}
+
+// SetNativeUIMode says how native UI draws on Linux. Call it before Run; other
+// systems ignore it. The zero value is NativeUIModeAuto.
+func (a *Application) SetNativeUIMode(mode NativeUIMode) {
+	switch mode {
+	case "", NativeUIModeAuto:
+		mode = NativeUIModeAuto
+	case NativeUIModeGPU, NativeUIModeCPU:
+	default:
+		mode = NativeUIModeAuto
+	}
+	a.mu.Lock()
+	a.nativeUI = mode
+	a.mu.Unlock()
+}
+
+// NativeUIMode returns the mode native UI draws with.
+func (a *Application) NativeUIMode() NativeUIMode {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.nativeUI == "" {
+		return NativeUIModeAuto
+	}
+	return a.nativeUI
+}
+
+// OnRenderProbed calls fn once, on the main thread, with what the first window
+// of native UI found. It runs whether the mode was probed or named, so an app
+// can tell the user what draws.
+func (a *Application) OnRenderProbed(fn func(RenderProbe)) {
+	a.mu.Lock()
+	a.onRenderProbed = fn
+	a.mu.Unlock()
 }
 
 // SetDMABUFRenderer sets whether WebKitGTK may draw web pages with its

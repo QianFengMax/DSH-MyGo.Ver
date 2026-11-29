@@ -73,6 +73,10 @@ func run() error {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return nil
 	}
+	// The renderer is chosen before any window exists, so the sidecar file is
+	// read here rather than with the rest of the preferences.
+	app.loadRenderMode()
+	app.applyRenderMode()
 	if app.runtimeDir == "" {
 		// A runtime installed by the in-app updater wins over discovery: the
 		// explicit -runtime flag still overrides it. The saved preference is

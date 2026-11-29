@@ -205,6 +205,20 @@ type AppOptions struct {
 	// executable that is no bundle is brought there as it starts; the
 	// core shows the windows without the focus everywhere.
 	Background bool
+	// NativeUIMode is "auto" (or ""), "gpu" or "cpu": how native UI draws on
+	// Linux. See mygo.NativeUIMode.
+	NativeUIMode string
+	// RenderProbed is called once, on the UI thread, with what the first
+	// window of native UI found. See mygo.RenderProbe.
+	RenderProbed func(RenderProbe)
+}
+
+// RenderProbe is how the first window of native UI found the machine draws.
+type RenderProbe struct {
+	Hardware bool
+	Renderer string
+	Failure  string
+	ES       bool
 }
 
 // AppHandler receives application level events from the backend.

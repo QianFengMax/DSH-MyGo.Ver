@@ -11,6 +11,8 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+
+	"github.com/egoist/mygo/internal/platform"
 )
 
 // Surfaces draw with OpenGL only where it runs on a GPU. A software
@@ -24,22 +26,28 @@ import (
 var glProbe struct {
 	device, probe  sync.Once
 	hasDevice, gpu bool
+	mode           string // "auto" (or ""), "gpu", "cpu": platform.AppOptions.NativeUIMode
+	report         func(platform.RenderProbe)
+	reported       bool
+}
+
+// setNativeUIMode records how native UI should draw, and where to report what
+// the probe found. It runs before the first window exists.
+func setNativeUIMode(mode string, report func(platform.RenderProbe)) {
+	switch mode {
+	case "gpu", "cpu":
+		glProbe.mode = mode
+	default:
+		glProbe.mode = "auto"
+	}
+	glProbe.report = report
 }
 
 // hasGPUDevice reports whether the system has a device OpenGL could draw
 // on (gpuDevice), saying once when it has none.
 func hasGPUDevice() bool {
 	glProbe.device.Do(func() {
-		if glProbe.hasDevice = gpuDevice(); glProbe.hasDevice {
-			return
-		}
-		// Without a GPU device, GL draws on the CPU: the probe, whose
-		// driver stays loaded, would cost memory to say so.
-		if _, err := os.Stat("/dev/dxg"); err == nil {
-			log.Print("mygo: native UI draws without the GPU: Mesa draws on the CPU in WSL, unless GALLIUM_DRIVER=d3d12")
-		} else {
-			log.Print("mygo: native UI draws without the GPU: there is none")
-		}
+		glProbe.hasDevice = gpuDevice()
 	})
 	return glProbe.hasDevice
 }
@@ -59,6 +67,12 @@ type gdkWindowAttr struct {
 }
 
 // gpuGL reports whether GDK's OpenGL contexts draw on a GPU.
+//
+// The mode decides first: "cpu" never draws with a context, and "gpu" draws
+// with one even where the probe would have said the CPU does, since a user who
+// chose hardware knows better than a heuristic. "auto" — the default — asks the
+// machine once, and the answer is silent unless it is a fallback the user may
+// want to know about: a working GPU is the expected case, not news.
 func gpuGL() bool {
 	glProbe.probe.Do(func() {
 		// MYGO_GPU=1 draws with OpenGL wherever GDK makes a context, on
@@ -66,33 +80,91 @@ func gpuGL() bool {
 		// renderer calls OpenGL through libepoxy all the same, which GTK
 		// links but a program run by an emulator, as box64, may not load:
 		// a GtkGLArea would then show nothing.
-		if os.Getenv("MYGO_GPU") == "1" {
+		forced := os.Getenv("MYGO_GPU")
+		switch {
+		case forced == "0":
+			glProbe.gpu = false
+			reportProbe(platform.RenderProbe{Failure: "MYGO_GPU=0"})
+			return
+		case forced == "1":
 			if _, err := purego.Dlopen("libepoxy.so.0", purego.RTLD_NOW|purego.RTLD_GLOBAL); err != nil {
-				log.Print("mygo: native UI draws without the GPU: no libepoxy")
+				reportProbe(platform.RenderProbe{Failure: "no libepoxy"})
 				return
 			}
 			glProbe.gpu = true
+			reportProbe(platform.RenderProbe{Hardware: true, Renderer: "forced (MYGO_GPU=1)"})
+			return
+		}
+		switch glProbe.mode {
+		case "cpu":
+			reportProbe(platform.RenderProbe{Failure: "software rendering chosen in settings"})
+			return
+		case "gpu":
+			if !hasGPUDevice() {
+				reportProbe(platform.RenderProbe{Failure: "hardware rendering chosen, but the system has no GPU device"})
+				return
+			}
+			renderer, failure, es := probeGL()
+			if renderer == "" || softwareGL(renderer) {
+				glProbe.gpu = true // the user asked for the GPU: a GL area either way
+				reportProbe(platform.RenderProbe{Renderer: renderer, Failure: failure, ES: es})
+				log.Printf("mygo: native UI draws with OpenGL as chosen: %s", describeProbe(renderer, failure))
+				return
+			}
+			glProbe.gpu = true
+			reportProbe(platform.RenderProbe{Hardware: true, Renderer: renderer, ES: es})
 			return
 		}
 		if !hasGPUDevice() {
+			failure := "no GPU device"
+			if _, err := os.Stat("/dev/dxg"); err == nil {
+				failure = "Mesa draws on the CPU in WSL, unless GALLIUM_DRIVER=d3d12"
+			}
+			reportProbe(platform.RenderProbe{Failure: failure})
+			log.Printf("mygo: native UI draws on the CPU: %s", failure)
 			return
 		}
-		renderer, err := probeGL()
+		renderer, failure, es := probeGL()
 		switch {
-		case err != "":
-			log.Printf("mygo: native UI draws without the GPU: %s", err)
+		case renderer == "":
+			reportProbe(platform.RenderProbe{Failure: failure})
+			log.Printf("mygo: native UI draws on the CPU: %s", describeProbe(renderer, failure))
 		case softwareGL(renderer):
-			log.Printf("mygo: native UI draws without the GPU: OpenGL draws on the CPU (%s)", renderer)
+			reportProbe(platform.RenderProbe{Renderer: renderer, ES: es})
+			log.Printf("mygo: native UI draws on the CPU: the only context drew with %s", renderer)
 		default:
 			glProbe.gpu = true
-			// Say which renderer draws. A GPU that only offers OpenGL ES, as
-			// most ARM SoCs do, reaches hardware through a different flavor
-			// than the desktop OpenGL a diagnostic would assume.
-			log.Printf("mygo: native UI draws with the GPU (%s)", renderer)
+			reportProbe(platform.RenderProbe{Hardware: true, Renderer: renderer, ES: es})
 		}
 	})
 	return glProbe.gpu
 }
+
+// reportProbe hands the answer to the app once, on the UI thread, whatever the
+// probe found.
+func reportProbe(p platform.RenderProbe) {
+	if glProbe.reported || glProbe.report == nil {
+		return
+	}
+	glProbe.reported = true
+	glProbe.report(p)
+}
+
+// describeProbe names what the probe found for a log line.
+func describeProbe(renderer, failure string) string {
+	switch {
+	case failure != "" && renderer != "":
+		return failure + " (" + renderer + ")"
+	case failure != "":
+		return failure
+	case renderer != "":
+		return "OpenGL drew with " + renderer
+	}
+	return "no OpenGL context"
+}
+
+// gpuHardware reports whether the GPU is what draws, for a diagnostic.
+func gpuHardware() bool { return glProbe.gpu }
 
 func softwareGL(renderer string) bool {
 	r := strings.ToLower(renderer)
@@ -285,13 +357,13 @@ func realizeGLContext(win ptr, es bool) (ctx, gerr ptr, renderer string) {
 	return ctx, 0, renderer
 }
 
-// probeGL makes an OpenGL context as a GtkGLArea would and returns the name
-// of its renderer, or why there is none.
-func probeGL() (renderer, failure string) { return probeGLWith(nil) }
+// probeGL makes an OpenGL context as a GtkGLArea would and returns the name of
+// its renderer, why there is none, and whether that context was OpenGL ES.
+func probeGL() (renderer, failure string, es bool) { return probeGLWith(nil) }
 
 // probeGLWith is probeGL, which passes the window it makes to made, when
 // set, for tests to watch.
-func probeGLWith(made func(win ptr)) (renderer, failure string) {
+func probeGLWith(made func(win ptr)) (renderer, failure string, es bool) {
 	var (
 		windowNew     func(parent ptr, attr *gdkWindowAttr, mask int32) ptr
 		windowDestroy func(w ptr)
@@ -303,16 +375,16 @@ func probeGLWith(made func(win ptr)) (renderer, failure string) {
 		haveSyms = bind(libGDK, fn, name) && haveSyms
 	}
 	if !haveSyms {
-		return "", "GDK has no OpenGL"
+		return "", "GDK has no OpenGL", false
 	}
 	if !loadEpoxyGL() {
-		return "", "no libepoxy"
+		return "", "no libepoxy", false
 	}
 
 	const inputOutput, toplevel = 0, 1
 	win := windowNew(0, &gdkWindowAttr{width: 1, height: 1, wclass: inputOutput, windowType: toplevel}, 0)
 	if win == 0 {
-		return "", "cannot make a window"
+		return "", "cannot make a window", false
 	}
 	if made != nil {
 		made(win)
@@ -328,11 +400,12 @@ func probeGLWith(made func(win ptr)) (renderer, failure string) {
 	// GDK falls back to, and answers with the renderer it chose.
 	ctx, gerr, chosen := glContextWithRenderer(win)
 	if ctx == 0 {
-		return "", failed(gerr)
+		return "", failed(gerr), false
 	}
 	defer gObjectUnref(ctx)
+	es = glFlavor.known && glFlavor.es
 	if chosen != "" {
-		return chosen, ""
+		return chosen, "", es
 	}
 	// GDK realizes contexts it cannot make current on some machines
 	// without a GPU: OpenGL then tells nothing, and libepoxy aborts the
@@ -340,9 +413,9 @@ func probeGLWith(made func(win ptr)) (renderer, failure string) {
 	gdkGL.makeCurrent(ctx)
 	defer gdkGL.clearCurrent()
 	if renderer = goStr(epoxyGL.getString(glRendererEnum)); renderer == "" {
-		return "", "OpenGL has no current context"
+		return "", "OpenGL has no current context", es
 	}
-	return renderer, ""
+	return renderer, "", es
 }
 
 // failed describes a GError of GDK's OpenGL.
