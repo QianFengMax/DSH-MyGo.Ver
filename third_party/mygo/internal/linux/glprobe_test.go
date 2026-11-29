@@ -5,6 +5,7 @@ package linux
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -45,5 +46,36 @@ func TestGPUDevice(t *testing.T) {
 				t.Errorf("gpuDevice = %v, want %v", got, c.want)
 			}
 		})
+	}
+}
+func TestGLFlavorIsRecordedOnce(t *testing.T) {
+	saved := glFlavor
+	t.Cleanup(func() { glFlavor = saved })
+	glFlavor = struct {
+		once  sync.Once
+		known bool
+		es    bool
+	}{}
+	setGLFlavor(true)
+	if !glFlavor.known || !glFlavor.es {
+		t.Fatalf("first choice not recorded: %+v", glFlavor)
+	}
+	// A later window must use the flavor the probe decided, not override it.
+	setGLFlavor(false)
+	if !glFlavor.es {
+		t.Fatal("a later call changed the recorded flavor")
+	}
+}
+
+func TestSoftwareGL(t *testing.T) {
+	for _, name := range []string{"llvmpipe (LLVM 21.1.8, 128 bits)", "softpipe", "SWRast", "Software Rasterizer"} {
+		if !softwareGL(name) {
+			t.Errorf("softwareGL(%q) = false", name)
+		}
+	}
+	for _, name := range []string{"FD740", "Mali-G715", "Panfrost", "NVIDIA GeForce RTX 4090", "AMD Radeon 780M", "Apple M3"} {
+		if softwareGL(name) {
+			t.Errorf("softwareGL(%q) = true; a GPU renderer must not be taken for the CPU", name)
+		}
 	}
 }

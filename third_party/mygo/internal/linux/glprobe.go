@@ -85,6 +85,10 @@ func gpuGL() bool {
 			log.Printf("mygo: native UI draws without the GPU: OpenGL draws on the CPU (%s)", renderer)
 		default:
 			glProbe.gpu = true
+			// Say which renderer draws. A GPU that only offers OpenGL ES, as
+			// most ARM SoCs do, reaches hardware through a different flavor
+			// than the desktop OpenGL a diagnostic would assume.
+			log.Printf("mygo: native UI draws with the GPU (%s)", renderer)
 		}
 	})
 	return glProbe.gpu
@@ -108,6 +112,10 @@ var gdkGL struct {
 	requireVersion func(c ptr, major, minor int32)
 	setUseES       func(c ptr, use int32) // GTK 3.22
 	realize        func(c ptr, err *ptr) bool
+	currentOnce    sync.Once
+	currentOK      bool
+	makeCurrent    func(c ptr)
+	clearCurrent   func()
 }
 
 func loadGDKGL() bool {
@@ -123,38 +131,158 @@ func loadGDKGL() bool {
 	return g.ok
 }
 
-// glContext makes and realizes an OpenGL context for a GdkWindow, as the
-// renderer draws with: OpenGL 3.3, else OpenGL ES 3.0, for GPUs with
-// OpenGL ES alone and GDK_GL=gles. It returns the context, or the GError of
-// the last try.
-func glContext(win ptr) (ctx, gerr ptr) {
-	if !loadGDKGL() {
-		return 0, 0
-	}
+// loadGDKGLMakeCurrent binds the two calls that activate a context, which
+// only the probe and the context choice need.
+func loadGDKGLMakeCurrent() bool {
 	g := &gdkGL
-	for _, es := range []bool{false, true} {
-		if es && g.setUseES == nil {
-			break
+	g.currentOnce.Do(func() {
+		g.currentOK = bind(libGDK, &g.makeCurrent, "gdk_gl_context_make_current") &&
+			bind(libGDK, &g.clearCurrent, "gdk_gl_context_clear_current")
+	})
+	return g.currentOK
+}
+
+// epoxyGL is libepoxy's glGetString, the one way to read the renderer of a
+// context GTK made: the function is exported as a pointer to the real one.
+var epoxyGL struct {
+	once      sync.Once
+	ok        bool
+	getString func(name uint32) ptr
+}
+
+func loadEpoxyGL() bool {
+	epoxyGL.once.Do(func() {
+		lib, err := purego.Dlopen("libepoxy.so.0", purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		if err != nil {
+			return
 		}
+		sym, err := purego.Dlsym(lib, "epoxy_glGetString")
+		if err != nil || sym == 0 {
+			return
+		}
+		purego.RegisterFunc(&epoxyGL.getString, **(**uintptr)(unsafe.Pointer(&sym)))
+		epoxyGL.ok = epoxyGL.getString != nil
+	})
+	return epoxyGL.ok
+}
+
+// glRendererEnum is GL_RENDERER.
+const glRendererEnum = 0x1F01
+
+// glFlavor records which flavor of OpenGL the probe found drawing on
+// hardware. Most ARM SoCs expose OpenGL ES alone, and asking GDK for desktop
+// OpenGL there does not fail — Mesa answers with llvmpipe, drawing on the CPU —
+// so the flavor has to be decided once, by probing, and then reused.
+var glFlavor struct {
+	once  sync.Once
+	known bool
+	es    bool
+}
+
+// setGLFlavor records the flavor the probe settled on.
+func setGLFlavor(es bool) {
+	glFlavor.once.Do(func() { glFlavor.known, glFlavor.es = true, es })
+}
+
+// glContext makes and realizes an OpenGL context for a GdkWindow, as the
+// renderer draws with, ignoring which renderer it settled on.
+func glContext(win ptr) (ctx, gerr ptr) {
+	ctx, gerr, _ = glContextWithRenderer(win)
+	return ctx, gerr
+}
+
+// glContextWithRenderer makes and realizes an OpenGL context for a GdkWindow,
+// as the renderer draws with, and reports the renderer drawing with it.
+//
+// The flavor the probe chose is used when it has run, since it already knows
+// whether this GPU has desktop OpenGL or only OpenGL ES. Otherwise both are
+// tried and a hardware renderer wins, so a context GDK would have drawn with
+// llvmpipe on the CPU is not the one returned.
+func glContextWithRenderer(win ptr) (ctx, gerr ptr, renderer string) {
+	if !loadGDKGL() {
+		return 0, 0, ""
+	}
+	forced := os.Getenv("MYGO_GL")
+	if gdkGL.setUseES != nil && (forced == "es" || forced == "gl") {
+		return realizeGLContext(win, forced == "es")
+	}
+	if glFlavor.known && gdkGL.setUseES != nil {
+		es := glFlavor.es
+		ctx, gerr, _ = realizeGLContext(win, es)
+		if ctx != 0 {
+			return ctx, 0, ""
+		}
+		// The chosen flavor cannot draw here after all; fall through and let
+		// the other one try rather than report a failure nothing explains.
 		if gerr != 0 {
 			gErrorFree(gerr)
 			gerr = 0
 		}
-		if ctx = g.createContext(win, &gerr); ctx == 0 {
-			return 0, gerr
-		}
-		if es {
-			g.setUseES(ctx, 1)
-			g.requireVersion(ctx, 3, 0)
-		} else {
-			g.requireVersion(ctx, 3, 3)
-		}
-		if g.realize(ctx, &gerr) {
-			return ctx, 0
-		}
-		gObjectUnref(ctx)
 	}
-	return 0, gerr
+	var fallback ptr
+	var fallbackErr ptr
+	var fallbackRenderer string
+	for _, es := range []bool{false, true} {
+		if es && gdkGL.setUseES == nil {
+			break
+		}
+		c, e, name := realizeGLContext(win, es)
+		if c == 0 {
+			if fallback == 0 && fallbackErr == 0 {
+				fallbackErr = e
+			}
+			continue
+		}
+		if name != "" && !softwareGL(name) {
+			if fallback != 0 {
+				gObjectUnref(fallback)
+			}
+			if fallbackErr != 0 {
+				gErrorFree(fallbackErr)
+			}
+			setGLFlavor(es)
+			return c, 0, name
+		}
+		// GDK fell back to the CPU for this flavor. Keep the first such context
+		// in case the other flavor is software too, and still try the other.
+		if fallback == 0 {
+			fallback, fallbackRenderer = c, name
+			continue
+		}
+		gObjectUnref(c)
+	}
+	return fallback, fallbackErr, fallbackRenderer
+}
+
+// realizeGLContext makes, realizes and activates one context of a flavor.
+// It returns the context, the GError of a failure, and the name of the
+// renderer drawing with it, which is empty when the context cannot be made
+// current on this machine.
+func realizeGLContext(win ptr, es bool) (ctx, gerr ptr, renderer string) {
+	g := &gdkGL
+	if ctx = g.createContext(win, &gerr); ctx == 0 {
+		return 0, gerr, ""
+	}
+	if es {
+		g.setUseES(ctx, 1)
+		g.requireVersion(ctx, 3, 0)
+	} else {
+		g.requireVersion(ctx, 3, 3)
+	}
+	if !g.realize(ctx, &gerr) {
+		gObjectUnref(ctx)
+		return 0, gerr, ""
+	}
+	// Realizing is not enough to know what draws: the renderer of a context
+	// says whether it is the GPU or Mesa on the CPU, and only a current
+	// context answers.
+	if !loadGDKGLMakeCurrent() || !loadEpoxyGL() {
+		return ctx, 0, ""
+	}
+	gdkGL.makeCurrent(ctx)
+	renderer = goStr(epoxyGL.getString(glRendererEnum))
+	gdkGL.clearCurrent()
+	return ctx, 0, renderer
 }
 
 // probeGL makes an OpenGL context as a GtkGLArea would and returns the name
@@ -167,30 +295,19 @@ func probeGLWith(made func(win ptr)) (renderer, failure string) {
 	var (
 		windowNew     func(parent ptr, attr *gdkWindowAttr, mask int32) ptr
 		windowDestroy func(w ptr)
-		makeCurrent   func(c ptr)
-		clearCurrent  func()
-		getString     func(name uint32) ptr
-		haveSyms      = loadGDKGL()
+		haveSyms      = loadGDKGL() && loadGDKGLMakeCurrent()
 	)
 	for name, fn := range map[string]any{
 		"gdk_window_new": &windowNew, "gdk_window_destroy": &windowDestroy,
-		"gdk_gl_context_make_current": &makeCurrent, "gdk_gl_context_clear_current": &clearCurrent,
 	} {
 		haveSyms = bind(libGDK, fn, name) && haveSyms
 	}
 	if !haveSyms {
 		return "", "GDK has no OpenGL"
 	}
-	epoxy, err := purego.Dlopen("libepoxy.so.0", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-	if err != nil {
+	if !loadEpoxyGL() {
 		return "", "no libepoxy"
 	}
-	// libepoxy exports a pointer to each GL function.
-	sym, err := purego.Dlsym(epoxy, "epoxy_glGetString")
-	if err != nil || sym == 0 {
-		return "", "no glGetString"
-	}
-	purego.RegisterFunc(&getString, **(**uintptr)(unsafe.Pointer(&sym)))
 
 	const inputOutput, toplevel = 0, 1
 	win := windowNew(0, &gdkWindowAttr{width: 1, height: 1, wclass: inputOutput, windowType: toplevel}, 0)
@@ -207,18 +324,22 @@ func probeGLWith(made func(win ptr)) (renderer, failure string) {
 	// too would free the window before, and have GDK handle the event on
 	// freed memory.
 	defer windowDestroy(win)
-	ctx, gerr := glContext(win)
+	// glContext already prefers a hardware renderer over the software one
+	// GDK falls back to, and answers with the renderer it chose.
+	ctx, gerr, chosen := glContextWithRenderer(win)
 	if ctx == 0 {
 		return "", failed(gerr)
 	}
 	defer gObjectUnref(ctx)
-	makeCurrent(ctx)
-	defer clearCurrent()
-	const glRenderer = 0x1F01
+	if chosen != "" {
+		return chosen, ""
+	}
 	// GDK realizes contexts it cannot make current on some machines
 	// without a GPU: OpenGL then tells nothing, and libepoxy aborts the
 	// first call of most of its functions.
-	if renderer = goStr(getString(glRenderer)); renderer == "" {
+	gdkGL.makeCurrent(ctx)
+	defer gdkGL.clearCurrent()
+	if renderer = goStr(epoxyGL.getString(glRendererEnum)); renderer == "" {
 		return "", "OpenGL has no current context"
 	}
 	return renderer, ""
