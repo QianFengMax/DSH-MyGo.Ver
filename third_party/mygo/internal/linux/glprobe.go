@@ -276,7 +276,14 @@ func glContextWithRenderer(win ptr) (ctx, gerr ptr, renderer string) {
 	}
 	forced := os.Getenv("MYGO_GL")
 	if gdkGL.setUseES != nil && (forced == "es" || forced == "gl") {
-		return realizeGLContext(win, forced == "es")
+		es := forced == "es"
+		c, e, name := realizeGLContext(win, es)
+		if c != 0 {
+			// A forced flavor is still the flavor this process draws with, so
+			// later windows reuse it and the probe reports it.
+			setGLFlavor(es)
+		}
+		return c, e, name
 	}
 	if glFlavor.known && gdkGL.setUseES != nil {
 		es := glFlavor.es

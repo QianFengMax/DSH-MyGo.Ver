@@ -79,3 +79,32 @@ func TestSoftwareGL(t *testing.T) {
 		}
 	}
 }
+
+// A forced flavor must be recorded like a probed one: later windows reuse it
+// and the probe reports whether the context was OpenGL ES.
+func TestSetGLFlavorRecordsForcedChoice(t *testing.T) {
+	glFlavor.once = sync.Once{}
+	glFlavor.known, glFlavor.es = false, false
+	t.Cleanup(func() {
+		glFlavor.once = sync.Once{}
+		glFlavor.known, glFlavor.es = false, false
+	})
+	setGLFlavor(true)
+	setGLFlavor(false)
+	if !glFlavor.known || !glFlavor.es {
+		t.Fatalf("forced flavor not kept: known=%v es=%v", glFlavor.known, glFlavor.es)
+	}
+}
+
+func TestDescribeProbe(t *testing.T) {
+	for _, c := range []struct{ renderer, failure, want string }{
+		{"", "no GPU device", "no GPU device"},
+		{"", "", "no OpenGL context"},
+		{"FD740", "", "OpenGL drew with FD740"},
+		{"FD740", "GDK has no OpenGL", "GDK has no OpenGL (FD740)"},
+	} {
+		if got := describeProbe(c.renderer, c.failure); got != c.want {
+			t.Errorf("describeProbe(%q, %q) = %q, want %q", c.renderer, c.failure, got, c.want)
+		}
+	}
+}
