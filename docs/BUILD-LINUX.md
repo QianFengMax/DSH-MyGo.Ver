@@ -269,3 +269,73 @@ MYGO_GL=gl      -> hardware=True  es=None  renderer='FD740'
 
 > 注：`go test ./internal/app` 里有 3 条快捷键/布局用例在改动前的 `82b1625` 上同样失败
 > （Linux 上期望的是 Windows 的 primary 修饰键），与本次改动无关，已用干净 worktree 复核。
+## 迁移 dsh-our-free-model 到 DSH-MyGo
+
+### 为什么不是"移植到 nativeplugin"
+
+`internal/plugins/nativeplugin` 是 goja 沙箱，只给插件这些面：
+`locale / slots / commands / contextMenus / shortcuts / sessions / logger / on / emit`。
+**没有 `llm`、没有 `server`、没有 Node 内置模块**。
+
+而 `dsh-our-free-model` 是 **22k 行**的 cordis bundle：`export const inject = ['llm']`，
+依赖 `node:fs / node:http / node:child_process`，自带 vendor（channel-pack、magpie），
+还有 6162 行浏览器半身。塞进 goja 等于重写它。
+
+### 正确路径：它是 cordis bundle，而 MyGo 的 profile 就是 cordis 组合
+
+MyGo 的 profile 与官方 DSH 同源（`loadProfileDirectory` + `runProfile`），
+`dsh-base` bundle 里本来就有 `llm` 服务。所以插件作为 bundle 装进去就能工作。
+
+关键一点：**admin 与每个项目 runtime 共用同一个 profile 目录** ——
+`data/admin/profiles/native-desktop`（`DSH_RUNTIME_MANAGEMENT_HOME` 两侧都指向它），
+所以装一次，两侧的模型选择器都有。
+
+### 安装
+
+```bash
+bash scripts/install-ofm-plugin.sh [源包目录]
+```
+
+脚本做三件事：停掉应用（避免文件占用）、把包拷进 `<profile>/node_modules/`、
+把 `dsh-our-free-model` 追加进 `package.json` 的 `dsh.profile.bundles`。
+
+### 实测证据（headless 探针，真实 `runProfile`）
+
+```text
+llm.listProviders() =>
+  deepseek-official, deepseek-account,
+  our-free-model, our-free-model-region,     ← 本插件
+  lobsterai, qoder, qodercn, trae, cline, loomy,
+  raccoon, minimax, gemini, zcode            ← 插件接入的 13 个账号渠道
+
+llm.listModels("our-free-model") =>
+  deepseek-v4.1-flash-free  DeepSeek V4.1 Flash   1024K context
+  glm-5.3-flash-free        GLM 5.3 Flash         1024K context
+  mimo-v2.6-flash-free      MiMo V2.6 Flash       1024K context
+  …（共 11 条 free 渠道 + kiloRows）
+```
+
+运行时留下的数据目录也证明各子系统都起来了：
+
+| 目录 | 内容 |
+| --- | --- |
+| `admin/our-free-model/catalog.json` | 模型目录（11 条 free + kilo 行） |
+| `admin/our-free-model/settings.json` | 插件设置（enabled、probeInterval、forward…） |
+| `admin/our-free-model/session-map.json` | 会话映射 |
+| `<runtime>/channel-pack/` | 渠道包目录 |
+| `<runtime>/openai-gateway/api-key` | 本地 OpenAI 网关已生成密钥 |
+
+### 已知边界
+
+插件自带六页毛玻璃设置界面，靠 `ctx.inject(['webServer'])` 挂 `/api/our-free-model`
+路由——**原生窗口不挂 Web 客户端**，所以那一半保持 pending，界面不出现。
+这不影响模型本身：Host 半身注册的 provider 与模型照常可用，这正是插件作者
+设计的降级方式（"a composition that omits the rest degrades a feature rather than
+failing the plugin"）。
+
+要在 MyGo 里配这些渠道（登录、账号池、积分），两条路：
+
+1. **官方 Web 端点**：`dsh web` 在同一 `DSH_HOME` 下起一次，设置页在浏览器里改，
+   改完写进同一份 `settings.json`，原生端下次启动读到；
+2. **本地 OpenAI 网关**：插件已生成 `openai-gateway/api-key`，打开 `forward.enabled`
+   后可用 OpenAI 兼容端点接入。
