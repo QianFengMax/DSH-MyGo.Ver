@@ -127,3 +127,72 @@ bash scripts/install-linux-desktop.sh [已解压的包目录]
 启动器刻意不把 `TMPDIR` 留在 `/tmp`：这台机器的 `/run/user/1000` 与部分缓存目录
 只读，GTK 加载图标失败会直接 `SIGABRT`（第一次跑就是这么崩的），日志里是一串
 `gdk-pixbuf-glycin-tmp… 只读文件系统`。
+## 第四个缺陷：ARM SoC 上 UI 全在 CPU 上画（软渲染）
+
+启动日志里写着：
+
+```text
+mygo: native UI draws without the GPU: OpenGL draws on the CPU (llvmpipe (LLVM 21.1.8, 128 bits))
+```
+
+但机器是有 GPU 的：`/dev/dri/renderD128` 的驱动是 `msm_dpu`（骁龙 8 Gen 2 的 Adreno 740），
+EGL 枚举出两个设备：
+
+| 设备 | VENDOR | RENDERER | 说明 |
+| --- | --- | --- | --- |
+| 0 | `freedreno` | `FD740` | 真 GPU |
+| 1 | `Mesa` | `llvmpipe` | CPU 软渲染 |
+
+### 根因
+
+`glContext()` 先问 GDK 要**桌面 OpenGL 3.3**，失败才退到 **OpenGL ES 3.0**。
+ARM SoC 的 freedreno/Mali/Panfrost 通常**只实现 OpenGL ES**，没有桌面 GL。
+
+关键在于这种 GPU 上要桌面 GL **不会失败**：Mesa 直接把请求交给 llvmpipe —— 它在 CPU 上
+实现了桌面 OpenGL 3.3。于是：
+
+1. `gdk_gl_context_realize()` 成功返回，没有任何错误；
+2. 探针 `probeGL()` 拿到一个能 make current 的上下文；
+3. 读 `GL_RENDERER` 得到 `llvmpipe`，`softwareGL()` 正确判定为软件；
+4. 整个原生 UI 从此走 CPU 绘制，GPU 全程闲置。
+
+所以**报错是对的，判断链在第一步就走错了**：flavor 选择不该先试桌面 GL 再退 ES，
+而要「两种都试，谁给出硬件渲染器就用谁」。
+
+### 修法
+
+```go
+// realizeGLContext：请求一种 flavor、realize、自己 make current 读 GL_RENDERER。
+// 这是唯一能区分「真 GPU」与「Mesa 在 CPU 上」的办法。
+func realizeGLContext(win ptr, es bool) (ctx, gerr ptr, renderer string)
+
+// glContextWithRenderer：桌面 GL 与 GL ES 都试，硬件渲染器优先，
+// 只有两者都软时才保留软上下文。
+func glContextWithRenderer(win ptr) (ctx, gerr ptr, renderer string)
+
+// glFlavor：把探针选中的 flavor 记一次，后续窗口直接复用，
+// 避免 GtkGLArea 的回调里再做一次昂贵的探测、也避免选到另一个 flavor。
+func setGLFlavor(es bool)
+```
+
+- `MYGO_GL=gl|es` 可强制 flavor，用于诊断；
+- 成功时日志改为正向输出：`native UI draws with the GPU (FD740)`。
+
+### 实测
+
+```text
+$ GDK_GL 未设置，直接启动
+mygo: native UI draws with the GPU (FD740)
+
+$ grep -icE 'llvmpipe|ZINK|MESA-LOADER|egl: failed to create dri2' data/logs/app.log
+0
+```
+
+CPU 占用从软渲染时的 9.4% 降到 8.5%（同一 25 秒窗口内），且不再出现任何
+`MESA-LOADER` / `ZINK` / `dri2 screen` 报错 —— 说明走的确实是 freedreno 的 DRM 路径。
+
+### 验证
+
+`internal/linux/glprobe_test.go` 新增：探针记下的 flavor 不会被后续窗口覆盖；
+`softwareGL()` 认得 llvmpipe/softpipe/swrast，且不会把 `FD740`、`Mali-G715`、
+`Panfrost`、NVIDIA、AMD、Apple 这些真渲染器误判成 CPU。
