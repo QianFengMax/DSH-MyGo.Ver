@@ -196,3 +196,76 @@ CPU 占用从软渲染时的 9.4% 降到 8.5%（同一 25 秒窗口内），且�
 `internal/linux/glprobe_test.go` 新增：探针记下的 flavor 不会被后续窗口覆盖；
 `softwareGL()` 认得 llvmpipe/softpipe/swrast，且不会把 `FD740`、`Mali-G715`、
 `Panfrost`、NVIDIA、AMD、Apple 这些真渲染器误判成 CPU。
+## 第五个改动：首次静默探测 + 设置里切换硬/软渲染
+
+上一版修好了"有 GPU 却在 CPU 上画"，但探测是每次都跑的，而且用户没法干预
+（一台 GPU 驱动有 bug 的机器，用户可能就想钉死软渲染）。现在：
+
+### mygo 侧：把渲染方式变成一等配置
+
+```go
+type NativeUIMode string
+const (
+    NativeUIModeAuto NativeUIMode = "auto" // 默认：首次静默探测
+    NativeUIModeGPU  NativeUIMode = "gpu"
+    NativeUIModeCPU  NativeUIMode = "cpu"
+)
+
+mygo.App.SetNativeUIMode(mode)          // Run 之前调用
+mygo.App.OnRenderProbed(func(p RenderProbe))  // 探测结果回来一次
+```
+
+`RenderProbe` 带 `Hardware / Renderer / Failure / ES` 四个字段，`ES` 说明拿到的是
+OpenGL ES 上下文还是桌面 GL —— 这是判断 flavor 的唯一证据。
+
+三种模式在 `gpuGL()` 里的行为：
+
+| 模式 | 行为 | 日志 |
+| --- | --- | --- |
+| `auto` | 有 GPU 设备才探测；硬件渲染器就用 GL，否则退回 CPU | **静默**（成功不吭声） |
+| `gpu` | 强制建 GL 上下文 | 只在探测异常时提示 |
+| `cpu` | 完全不建上下文 | 不吭声 |
+
+顺带修掉一个不一致：`MYGO_GL=gl|es` 强制 flavor 时原来不调用 `setGLFlavor`，
+导致后续窗口又去探测、`ES` 字段恒为 false。现在强制分支也记录 flavor。
+
+### shell 侧：设置页多一行
+
+`client-preferences.json` 增加两项：
+
+```json
+{
+  "renderMode": "auto",
+  "renderProbe": { "hardware": true, "renderer": "FD740" }
+}
+```
+
+设置 → 通用 → **图形渲染**，三档下拉：`自动` / `硬渲染（GPU）` / `软渲染（CPU）`，
+描述行会写出当前实际用的是什么（`当前用 GPU 绘制：FD740`），并提示切换需重启 ——
+因为 GtkGLArea 在窗口创建时就定了，进程内改不了。
+
+### 实测（arm64，Adreno 740）
+
+| renderMode | 探测结果 | MESA 报错 |
+| --- | --- | --- |
+| `auto` | `hardware=true, renderer=FD740` | 0 |
+| `gpu` | `hardware=true, renderer=FD740` | 0 |
+| `cpu` | `hardware=false, failure="software rendering chosen in settings"` | 0 |
+
+强制 flavor 的验证：
+
+```text
+MYGO_GL=<unset> -> hardware=True  es=None  renderer='FD740'
+MYGO_GL=es      -> hardware=True  es=True  renderer='FD740'
+MYGO_GL=gl      -> hardware=True  es=None  renderer='FD740'
+```
+
+### 验证
+
+- mygo：`glprobe_test.go` 增到 6 条（flavor 记录一次不被覆盖、强制 flavor 同样记录、
+  `describeProbe` 四种组合、`softwareGL` 不误判真 GPU）
+- shell：`official_settings_render_test.go` 4 条（三档往返、非法值回落到 auto、
+  探测结果存得住、只接受三档）
+
+> 注：`go test ./internal/app` 里有 3 条快捷键/布局用例在改动前的 `82b1625` 上同样失败
+> （Linux 上期望的是 Windows 的 primary 修饰键），与本次改动无关，已用干净 worktree 复核。
