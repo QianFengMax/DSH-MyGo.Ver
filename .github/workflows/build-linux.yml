@@ -4,12 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       goarch:
-        description: "Target GOARCH (all = amd64 + arm64)"
+        description: "Target GOARCH"
         type: choice
-        options: [all, arm64, amd64]
+        options:
+          - all
+          - arm64
+          - amd64
         default: all
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
       - ".github/workflows/build-linux.yml"
 
@@ -18,7 +22,7 @@ permissions:
 
 jobs:
   build:
-    name: linux/${{ matrix.goarch }}
+    name: linux-${{ matrix.goarch }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -48,7 +52,7 @@ jobs:
       - name: Toolchain info
         run: |
           go version
-          go env GOOS GOARCH CGO_ENABLED
+          go env GOOS GOARCH CGO_ENABLED GOPATH
 
       - name: Build dsh-mygo
         run: |
@@ -57,7 +61,6 @@ jobs:
           COMMIT="$(git rev-parse --short HEAD)"
           mkdir -p dist
           go build -trimpath -buildvcs=false -p 4 \
-            -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}" \
             -o "dist/dsh-mygo-${VERSION}-linux-${{ matrix.goarch }}" \
             ./cmd/dsh-mygo
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
@@ -70,14 +73,17 @@ jobs:
           BIN="dist/dsh-mygo-${VERSION}-linux-${{ matrix.goarch }}"
           PKG="dsh-mygo-${VERSION}-linux-${{ matrix.suffix }}"
           install -Dm755 "$BIN" "stage/$PKG/dsh-mygo"
-          cp LICENSE README.md "stage/$PKG/" 2>/dev/null || true
-          cat > "stage/$PKG/RUN.txt" <<'EOF'
-Runtime deps (Debian/Ubuntu): libgtk-3-0 libwebkit2gtk-4.1-0 libcairo2 libgdk-pixbuf-2.0-0 libatk1.0-0 libsecret-1-0 libayatana-appindicator3-1
-Run: DSH_MYGO_RUNTIME_ROOT=<installed DSH SDK root containing node_modules/@deepseek-ai/dsh> ./dsh-mygo
-EOF
+          cp LICENSE README.md "stage/$PKG/"
+          {
+            echo "DSH-MyGo linux-${{ matrix.goarch }} (${{ matrix.suffix }})"
+            echo "runtime deps (Debian/Ubuntu): libgtk-3-0 libwebkit2gtk-4.1-0 libcairo2 libgdk-pixbuf-2.0-0 libatk1.0-0 libsecret-1-0 libayatana-appindicator3-1"
+            echo "run: DSH_MYGO_RUNTIME_ROOT=<installed DSH SDK root with node_modules/@deepseek-ai/dsh> ./dsh-mygo"
+          } > "stage/$PKG/RUN.txt"
           tar -C stage -czf "dist/$PKG.tar.gz" "$PKG"
-          ( cd dist && sha256sum "$PKG.tar.gz" > "$PKG.tar.gz.sha256" && cat "$PKG.tar.gz.sha256" )
-          ls -lh dist
+          cd dist
+          sha256sum "$PKG.tar.gz" > "$PKG.tar.gz.sha256"
+          cat "$PKG.tar.gz.sha256"
+          ls -lh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
