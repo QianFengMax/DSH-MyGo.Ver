@@ -63,6 +63,11 @@ type SlotContribution struct {
 	Store string
 	// Locale names the dictionary namespace of the entry's copy.
 	Locale string
+	// OpensPanel, when set, makes the settings navigation row leave settings
+	// and open that shell panel instead of rendering a page. It is how a plugin
+	// whose real UI lives in a web view (the Our Free Model settings page) gets
+	// a navigation row the native shell understands.
+	OpensPanel string
 	// Sequence is the registration order within this contribution list, the
 	// tie-breaker after priority (and order, for list/hoc).
 	Sequence uint64
@@ -1064,6 +1069,7 @@ func (r *Runtime) Slots() []SlotContribution {
 			Component:     declaration.Component,
 			ID:            declaration.ID,
 			DeclaredTitle: declaration.Title,
+			OpensPanel:    declaration.OpensPanel,
 			Icon:          declaration.Icon,
 			Order:         declaration.Order,
 			Kind:          kind,
@@ -1257,11 +1263,12 @@ func registerKernelSeat(contribution SlotContribution) func() {
 		})
 	case slotDomain(contribution.Name) == "settings":
 		return slots.RegisterSettingsSection(slots.SettingsSection{
-			ID:    contributionID(contribution),
-			Owner: contribution.Owner,
-			Title: contribution.Title(),
-			Icon:  contribution.Icon,
-			Order: contribution.Order,
+			ID:         contributionID(contribution),
+			Owner:      contribution.Owner,
+			Title:      contribution.Title(),
+			OpensPanel: contribution.OpensPanel,
+			Icon:       contribution.Icon,
+			Order:      contribution.Order,
 			Render: func(c *ui.Context, host slots.SettingsSectionHost) {
 				contribution.Render(c, nil)
 			},

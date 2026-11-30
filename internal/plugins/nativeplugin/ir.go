@@ -178,8 +178,12 @@ type SlotDecl struct {
 	// still keyed by plugin and slot name.
 	ID    string `json:"id"`
 	Title string `json:"title"`
-	Icon  string `json:"icon"`
-	Order int    `json:"order"`
+	// OpensPanel makes the settings navigation row open a shell panel
+	// instead of rendering a page: the escape hatch for a plugin whose UI
+	// lives in a web view rather than in this declarative tree.
+	OpensPanel string `json:"opensPanel,omitempty"`
+	Icon       string `json:"icon"`
+	Order      int    `json:"order"`
 	// Key is the keyed dispatch key of this contribution (official
 	// KindOptions for keyed slots, ui-slots/src/index.ts:807-811): the owner
 	// dispatch renders only the entries registered under its entry key, plus

@@ -264,6 +264,16 @@ export async function resolveNativeProfile(runtimeRoot, dshHome, managementHome)
       // "never", which the sidebar content search cannot use. This later layer
       // enables it with a disposable index next to this runtime's own state,
       // as the bundle's README directs (dsh-base/cordis.patch.yml:149-161).
+
+      // The native shell draws its own settings pages, so it mounts no Web
+      // client and no HTTP transport. A plugin whose UI is a React bundle (the
+      // Our Free Model settings page) still needs one: its host half registers
+      // /api/our-free-model on ctx.webServer, and a web view in the native shell
+      // loads the page from that same origin. Binding to loopback on an
+      // OS-assigned port keeps the listener off the user's network.
+      if (existsSync(join(runtimeRoot, "node_modules", "@deepseek-ai", "dsh-host-webserver", "package.json"))) {
+        patch += "\n- insert:\n    - id: host-webserver\n      name: '@deepseek-ai/dsh-host-webserver'\n      config:\n        host: 127.0.0.1\n        port: 0\n"
+      }
       patch += sessionQueryOverride(dshHome);
     }
     if (managed) seed(patchPath, patch);
@@ -272,6 +282,15 @@ export async function resolveNativeProfile(runtimeRoot, dshHome, managementHome)
     // A profile seeded before this layer existed still gets the same override
     // once; the rest of the file is left untouched.
     writeFileSync(patchPath, readFileSync(patchPath, "utf8").trimEnd() + "\n" + sessionQueryOverride(dshHome), "utf8");
+  }
+  // A profile seeded before the panel existed has no host-webserver row: add it
+  // and the plugin then gets its API origin. Re-seeding the whole file would
+  // discard the rows the app writes there for the user.
+  if (managed && existsSync(join(profileDir, "node_modules", "dsh-our-free-model", "package.json")) &&
+      !readFileSync(patchPath, "utf8").includes("id: host-webserver") &&
+      existsSync(join(runtimeRoot, "node_modules", "@deepseek-ai", "dsh-host-webserver", "package.json"))) {
+    writeFileSync(patchPath, readFileSync(patchPath, "utf8").trimEnd() +
+      "\n- insert:\n    - id: host-webserver\n      name: '@deepseek-ai/dsh-host-webserver'\n      config:\n        host: 127.0.0.1\n        port: 0\n", "utf8")
   }
   if (terminalHost && !readFileSync(patchPath, "utf8").includes("id: terminal-controller")) {
     // A desktop profile is seeded once. Add the official terminal service to

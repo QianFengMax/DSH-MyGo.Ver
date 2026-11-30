@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Free Model</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #111114; color: #e8e8ea;
+    font: 13px/1.5 -apple-system, 'Noto Sans CJK SC', 'Segoe UI', system-ui, sans-serif; }
+  #root { min-height: 100%; }
+  .ofm-boot { padding: 24px; color: #9a9aa2; }
+  .ofm-error { padding: 24px; color: #ff8080; white-space: pre-wrap; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div id="root"><div class="ofm-boot">载入 Our Free Model…</div></div>
+<script src="./vendor/react.production.min.js"></script>
+<script src="./vendor/react-dom.production.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var React = window.React;
+  var ReactDOM = window.ReactDOM;
+  var rootEl = document.getElementById('root');
+  var registered = [];
+  var dicts = {};
+  var locale = 'zh';
+  var effects = [];
+
+  function fail(where, err) {
+    var msg = 'Our Free Model 载入失败 (' + where + '):\n' + (err && err.stack || err);
+    rootEl.innerHTML = '';
+    var pre = document.createElement('div');
+    pre.className = 'ofm-error';
+    pre.textContent = msg;
+    rootEl.appendChild(pre);
+    console.error(msg);
+  }
+
+  // ── the five faces client.js actually touches ────────────────────────────
+  // Interpolation follows the official {name} placeholders.
+  function translate(ns, key, vars) {
+    var table = dicts[ns] || {};
+    var text = table[key];
+    if (text == null) {
+      table = dicts[ns + ':' + locale] || {};
+      text = table[key];
+    }
+    if (text == null) return key;
+    if (!vars) return text;
+    return String(text).replace(/\{(\w+)\}/g, function (m, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : m;
+    });
+  }
+
+  function makeCtx() {
+    var localeFace = {
+      register: function (ns, langs) {
+        // {ns: {zh: {...}, en: {...}}} — keep the active language's table.
+        var pick = langs && (langs[locale] || langs.zh || langs.en);
+        if (pick) dicts[ns] = pick;
+        return function () {};
+      },
+      bind: function (ns) {
+        var t = function (key, vars) { return translate(ns, key, vars); };
+        t.locale = locale;
+        return t;
+      },
+      getLocale: function () { return locale; },
+      getSnapshot: function () { return locale; },
+      language: function () { return locale; },
+      namespaces: function () { return Object.keys(dicts); },
+    };
+
+    var slotsFace = {
+      // A shim has nothing to wait for: the owner exists the moment we ask.
+      inject: function (names, cb) {
+        try { return cb(); } catch (e) { fail('slots.inject(' + String(names) + ')', e); }
+      },
+      register: function (def, render) {
+        var entry = def || {};
+        if (typeof render === 'function') entry.__render = render;
+        registered.push(entry);
+        return function () {};
+      },
+      registerFactory: function (def, render) {
+        var entry = def || {};
+        if (typeof render === 'function') entry.__render = render;
+        entry.__factory = true;
+        registered.push(entry);
+        return function () {};
+      },
+      entries: function () { return registered.slice(); },
+      names: function () { return registered.map(function (r) { return r.def.name; }); },
+    };
+
+    return {
+      slots: slotsFace,
+      locale: localeFace,
+      // Official effect(): run now, return the disposer. Never disposed here —
+      // the page lives as long as the panel.
+      effect: function (fn) {
+        var off;
+        try { off = fn(); } catch (e) { fail('effect', e); }
+        if (typeof off === 'function') effects.push(off);
+        return function () {};
+      },
+      on: function () { return function () {}; },
+      emit: function () {},
+      logger: { info: console.log, warn: console.warn, error: console.error, debug: function () {} },
+      get: function () { return undefined; },
+    };
+  }
+
+  // ── the module loader client.js calls on itself ──────────────────────────
+  var loading = null;
+  window.__ModuleLoader__ = {
+    load: function (descriptor) {
+      loading = descriptor;
+    },
+  };
+
+  window.__ofmStart = function (clientURL) {
+    var script = document.createElement('script');
+    script.src = clientURL;
+    script.onerror = function () { fail('加载 client.js', new Error(clientURL)); };
+    script.onload = function () {
+      try {
+        if (!loading || typeof loading.factory !== 'function') {
+          fail('__ModuleLoader__', new Error('client.js 没有调用 __ModuleLoader__.load'));
+          return;
+        }
+        var require = function (name) {
+          if (name === 'react') return React;
+          if (name === 'react-dom') return ReactDOM;
+          throw new Error('shim: 不提供的模块 ' + name);
+        };
+        var factory = loading.factory(require);
+        var ctx = makeCtx();
+        // client.js exports apply(ctx) the way a cordis plugin does.
+        var apply = factory;
+        if (typeof factory === 'object' && factory && typeof factory.apply === 'function') apply = factory.apply;
+        if (typeof factory === 'function' && factory.default && typeof factory.default.apply === 'function') {
+          apply = factory.default.apply;
+        }
+        if (typeof apply !== 'function') {
+          fail('client.js', new Error('没有导出 apply(ctx)'));
+          return;
+        }
+        apply(ctx);
+        renderSection();
+      } catch (e) {
+        fail('执行 client.js', e);
+      }
+    };
+    document.head.appendChild(script);
+  };
+
+  function renderSection() {
+    var page = null;
+    for (var i = 0; i < registered.length; i++) {
+      if (registered[i] && registered[i].name === 'settings.section') { page = registered[i]; break; }
+    }
+    if (!page) {
+      fail('注册', new Error('client.js 没有注册 settings.section'));
+      return;
+    }
+    try {
+      rootEl.innerHTML = '';
+      var ns = page.locale;
+      var t = function (key, vars) { return translate(ns, key, vars); };
+      t.locale = locale;
+      var element = page.__render({ locale: locale, t: t, ctx: window.__ofmCtx });
+      var root = ReactDOM.createRoot(rootEl);
+      root.render(React.createElement(React.StrictMode, null, element));
+    } catch (e) {
+      fail('渲染设置页', e);
+    }
+  }
+  // Start once the DOM is ready: client.js is appended at load time.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { window.__ofmStart('./client.js'); });
+  } else {
+    window.__ofmStart('./client.js');
+  }
+})();
+</script>
+</body>
+</html>

@@ -824,6 +824,18 @@ const { runProfile } = await import(bootURL);
 const launch = await resolveNativeProfile(runtimeRoot, dshHome, managementHome);
 const booted = await runProfile({ ...launch, environment: envSnapshot, args: [] });
 root = booted.ctx; shutdown = booted.shutdown;
+// The loopback origin the profile's host-webserver bound, when it mounted one. A
+// plugin whose UI is a React bundle registers its API routes there, and the
+// native shell's web view reaches them through this address. Empty means the
+// composition has no HTTP transport, which is the default for this shell.
+const ofmOrigin = (() => {
+  try {
+    const server = root.get("webServer");
+    return server && typeof server.getOrigin === "function" ? server.getOrigin() : "";
+  } catch {
+    return "";
+  }
+})();
 if (!root.get("sessionController") || !root.get("typertGateway")) throw new Error("The installed SDK did not activate required native services");
 admin = await createAdministration(root, {
   runtimeRoot, administration, managed: managementHome !== undefined, managedHome: managementHome ?? dshHome, assertSession, emitEvent,
@@ -874,7 +886,7 @@ if (!administration) {
 // A native connection owns one Host process; its release cannot change in-place.
 const moduleRegistry = root.get("clientModules");
 if (!moduleRegistry) throw new Error("native modules: official Host registry failed to activate");
-emit({ kind: "ready", profile: launch.profile, home: dshHome, moduleRelease: moduleRegistry.graph().release });
+emit({ kind: "ready", profile: launch.profile, home: dshHome, moduleRelease: moduleRegistry.graph().release, apiOrigin: ofmOrigin });
 
 const input = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 input.on("line", (line) => {

@@ -14,6 +14,8 @@ import (
 	"dsh-mygo/internal/host/dsh"
 	"dsh-mygo/internal/ui/contextmenus"
 	"dsh-mygo/internal/ui/entrycustom"
+	"net/http/httptest"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -117,79 +119,87 @@ type desktop struct {
 	modelLabel                             string
 	previewDiff                            *editor.DiffState
 	activeTab, panel, runtimeConfigTab     string
-	previewTitle, previewText              string
-	previewOpen                            bool
-	previewScroll                          ui.ScrollState
-	images                                 map[string]ui.ImageSource
-	imagePending                           map[string]bool
-	imageErrors                            map[string]string
-	markdownOptions                        *markdown.Options
-	workspaceSessions                      map[string][]dsh.Session
-	workspaceExpanded                      map[string]bool
-	workspaceCollapsed                     map[string]bool
-	workspaceSearching                     bool
-	workspaceQuery                         string
-	nativeWorkspace                        nativeWorkspaceState
-	remotion                               remotionState
-	nativeWorkspaces                       *nativeWorkspaceServices
-	nativeUiSession                        *nativeUiSessionService
-	sidebarFiles                           map[string]*sidebarFilesPane
-	composerFiles                          map[string][]*composerAttachment
-	composerDrag                           *attachmentdrop.Tracker
-	hostDisplay                            hostDisplayPreferences
-	hostDisplayLoaded                      bool
-	hostDisplayError                       string
-	nativeTransparencyAtLaunch             bool
-	nativeOpacityAtLaunch                  int
-	nativeSidebarOnlyAtLaunch              bool
-	requestedSession                       string
-	sendAfterOpen                          bool
-	selectionAfterOpen                     func()
-	admin                                  administration
-	plugins                                pluginState
-	nativePlugins                          nativePluginsState
-	schedule                               scheduleState
-	settings                               settingsState
-	permissionGate                         permissionGateState
-	modelEditor                            modelEditorState
-	account                                accountState
-	platform                               platformWindowState
-	rightbar                               rightbarDesktopState
-	detachedRightbar                       *rightbarNativeWindow
-	team                                   teamState
-	analyticsLaunched                      bool
-	trajectoryLog                          trajectoryLogState
-	trajectoryOlder                        []transcriptMessage
-	trajectoryHasMore                      bool
-	trajectoryLoading                      bool
-	trajectoryError                        string
-	trajectorySession                      string
-	toolSchemas                            map[string]json.RawMessage
-	toolSchemaLoading                      map[string]bool
-	toolSchemaError                        map[string]string
-	nativeTheme                            *nativeThemeService
-	nativeResources                        *nativeResourceService
-	nativeLayout                           *nativeLayoutService
-	nativeConfigForms                      *nativeConfigFormsService
-	nativeShortcutProvider                 *nativeShortcutsService
-	nativeMainPanelKey                     string
-	restartMu                              sync.Mutex
-	hostStarts                             sync.WaitGroup
-	restartClients                         []*dsh.Client
-	hostsClosing                           bool
-	nativeRightbarDispose                  func()
-	workspacePickerOpen                    bool
-	fileContextOpen                        bool
-	fileContextPath                        string
-	sessionCatalog                         *nativeSessionCatalog
-	workspacePickerPath                    string
-	nativeShortcutsMu                      sync.Mutex
-	pluginShortcuts                        map[string]nativePluginShortcut
-	appUpdate                              appUpdateState
-	pendingAppUpdate                       *appUpdateManifest
-	openAppIcons                           map[string]ui.ImageSource
-	openAppIconLoading                     map[string]bool
-	openingEvents                          []dsh.Event
+	// The Our Free Model panel keeps its web view and the loopback server
+	// that serves the page; both live until destroyOFMPanel.
+	ofmPanel                   *ofmPanelState
+	ofmServer                  *httptest.Server
+	ofmSectionRegistered       bool
+	ofmIdleGen                 uint64
+	ofmOriginMu                sync.Mutex
+	ofmOrigin                  string
+	previewTitle, previewText  string
+	previewOpen                bool
+	previewScroll              ui.ScrollState
+	images                     map[string]ui.ImageSource
+	imagePending               map[string]bool
+	imageErrors                map[string]string
+	markdownOptions            *markdown.Options
+	workspaceSessions          map[string][]dsh.Session
+	workspaceExpanded          map[string]bool
+	workspaceCollapsed         map[string]bool
+	workspaceSearching         bool
+	workspaceQuery             string
+	nativeWorkspace            nativeWorkspaceState
+	remotion                   remotionState
+	nativeWorkspaces           *nativeWorkspaceServices
+	nativeUiSession            *nativeUiSessionService
+	sidebarFiles               map[string]*sidebarFilesPane
+	composerFiles              map[string][]*composerAttachment
+	composerDrag               *attachmentdrop.Tracker
+	hostDisplay                hostDisplayPreferences
+	hostDisplayLoaded          bool
+	hostDisplayError           string
+	nativeTransparencyAtLaunch bool
+	nativeOpacityAtLaunch      int
+	nativeSidebarOnlyAtLaunch  bool
+	requestedSession           string
+	sendAfterOpen              bool
+	selectionAfterOpen         func()
+	admin                      administration
+	plugins                    pluginState
+	nativePlugins              nativePluginsState
+	schedule                   scheduleState
+	settings                   settingsState
+	permissionGate             permissionGateState
+	modelEditor                modelEditorState
+	account                    accountState
+	platform                   platformWindowState
+	rightbar                   rightbarDesktopState
+	detachedRightbar           *rightbarNativeWindow
+	team                       teamState
+	analyticsLaunched          bool
+	trajectoryLog              trajectoryLogState
+	trajectoryOlder            []transcriptMessage
+	trajectoryHasMore          bool
+	trajectoryLoading          bool
+	trajectoryError            string
+	trajectorySession          string
+	toolSchemas                map[string]json.RawMessage
+	toolSchemaLoading          map[string]bool
+	toolSchemaError            map[string]string
+	nativeTheme                *nativeThemeService
+	nativeResources            *nativeResourceService
+	nativeLayout               *nativeLayoutService
+	nativeConfigForms          *nativeConfigFormsService
+	nativeShortcutProvider     *nativeShortcutsService
+	nativeMainPanelKey         string
+	restartMu                  sync.Mutex
+	hostStarts                 sync.WaitGroup
+	restartClients             []*dsh.Client
+	hostsClosing               bool
+	nativeRightbarDispose      func()
+	workspacePickerOpen        bool
+	fileContextOpen            bool
+	fileContextPath            string
+	sessionCatalog             *nativeSessionCatalog
+	workspacePickerPath        string
+	nativeShortcutsMu          sync.Mutex
+	pluginShortcuts            map[string]nativePluginShortcut
+	appUpdate                  appUpdateState
+	pendingAppUpdate           *appUpdateManifest
+	openAppIcons               map[string]ui.ImageSource
+	openAppIconLoading         map[string]bool
+	openingEvents              []dsh.Event
 	// shellEstablished records that this window already showed the application
 	// shell for a connected workspace. The startup screen belongs to the first
 	// connection only: releasing a workspace's connection to switch away must

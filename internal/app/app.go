@@ -102,6 +102,7 @@ func run() error {
 		// starting each logic module never sits between the user and the first
 		// frame, and a broken plugin reports itself in the plugin page instead of
 		// stopping startup.
+		app.registerOFMSection()
 		app.startNativePlugins()
 		mygo.App.OnSecondInstance(func(args []string, cwd string) {
 			app.activate()

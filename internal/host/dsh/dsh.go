@@ -444,11 +444,17 @@ type response struct {
 	Done  bool            `json:"done,omitempty"`
 
 	ModuleRelease *ModuleRelease `json:"moduleRelease,omitempty"`
+	// APIOrigin is the loopback origin the profile's HTTP transport bound, when
+	// it mounted one; a plugin whose UI is a React bundle registers its routes
+	// there and the native shell reaches them through this address.
+	APIOrigin string `json:"apiOrigin,omitempty"`
 }
 
 // Client owns one DSH Cordis process, its exact session operations, and events.
 type Client struct {
 	moduleRelease      *ModuleRelease
+	apiOrigin          string
+	apiOriginMu        sync.RWMutex
 	proxyRedactions    *strings.Replacer
 	cmd                *exec.Cmd
 	stdin              io.WriteCloser
@@ -1572,6 +1578,14 @@ func (c *Client) AnswerApproval(ctx context.Context, sessionID, callID, outcome 
 // bridge. Positional arguments follow the official client methods; the result
 // has the service's value shape, not a transport envelope. Cancelling ctx aborts
 // cancellable Host reads; it does not roll back an already committed change.
+// APIOrigin is the loopback origin the runtime's HTTP transport bound, or the
+// empty string when the composition mounted none.
+func (c *Client) APIOrigin() string {
+	c.apiOriginMu.RLock()
+	defer c.apiOriginMu.RUnlock()
+	return c.apiOrigin
+}
+
 func (c *Client) Call(ctx context.Context, service, method string, args ...any) (json.RawMessage, error) {
 	if service == "" || method == "" {
 		return nil, &RequestError{Code: "native/bad-request", Message: "service and method are required"}
@@ -1709,6 +1723,9 @@ func (c *Client) readStdout(ready chan<- error) {
 			case "ready":
 				if !announced {
 					c.moduleRelease = message.ModuleRelease
+					c.apiOriginMu.Lock()
+					c.apiOrigin = message.APIOrigin
+					c.apiOriginMu.Unlock()
 					announced = true
 					ready <- nil
 				}

@@ -409,6 +409,11 @@ func (a *desktop) settingsNavRows(c *ui.Context, dialog bool) {
 			if row.OpensPanel != "" {
 				if row.OpensPanel == "plugins" {
 					a.openPluginsList()
+				} else if row.OpensPanel == ofmPanelID {
+					// The panel owns a web view: it has to be created before the
+					// main pane draws, not merely selected.
+					a.closeSettings()
+					a.openOFMPanel()
 				} else {
 					a.closeSettings()
 					a.panel = row.OpensPanel

@@ -87,6 +87,10 @@ func (a *desktop) mainPane(c *ui.Context) {
 		a.remotionView(c)
 		return
 	}
+	if a.panel == ofmPanelID {
+		a.ofmPanelView(c)
+		return
+	}
 	if a.nativeMainPanelKey != "" && a.nativeMainPanel(c) {
 		return
 	}
