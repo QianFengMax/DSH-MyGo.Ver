@@ -63,9 +63,27 @@ jobs:
 
       - name: Build native Windows binary
         shell: pwsh
+        env:
+          GOPROXY: https://proxy.golang.org,direct
+          GOSUMDB: sum.golang.org
+          GONOSUMDB: ""
+          GOPRIVATE: ""
+          CGO_ENABLED: "0"
+          GOOS: windows
+          GOARCH: amd64
         run: |
           $ErrorActionPreference='Stop'
-          & (Join-Path $pwd 'scripts/build-windows.ps1') -Version $env:VERSION -OutputDir (Join-Path $pwd 'dist') | Out-Host
+          New-Item -ItemType Directory -Force -Path (Join-Path $pwd 'dist') | Out-Null
+          $flags = "-s -w -H windowsgui -X dsh-mygo/internal/app.appVersion=$env:VERSION -X dsh-mygo/internal/app.defaultAppUpdateURL= -X github.com/egoist/mygo.production=1"
+          go build -trimpath -ldflags $flags -o (Join-Path $pwd 'dist\DSH-MyGo.exe') ./cmd/dsh-mygo
+          if ($LASTEXITCODE -ne 0) { throw "Go build failed with exit code $LASTEXITCODE." }
+          $nativeCache = $env:LOCALAPPDATA
+          try {
+            $env:LOCALAPPDATA = Join-Path $pwd '.research\native-cache'
+            go run ./tools/terminal-library (Join-Path $pwd 'dist')
+            if ($LASTEXITCODE -ne 0) { throw "Terminal library staging failed with exit code $LASTEXITCODE." }
+          } finally { $env:LOCALAPPDATA = $nativeCache }
+          Get-Item (Join-Path $pwd 'dist\DSH-MyGo.exe') | Select-Object FullName,Length
 
       - name: Package portable zip
         shell: pwsh
