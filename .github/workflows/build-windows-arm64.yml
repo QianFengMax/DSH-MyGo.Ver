@@ -61,22 +61,21 @@ jobs:
           $ErrorActionPreference='Stop'
           New-Item -ItemType Directory -Force -Path (Join-Path $pwd 'dist') | Out-Null
           $flags = "-s -w -H windowsgui -X dsh-mygo/internal/app.appVersion=$env:VERSION -X dsh-mygo/internal/app.defaultAppUpdateURL= -X github.com/egoist/mygo.production=1"
-          go build -trimpath -ldflags $flags -o (Join-Path $pwd 'distDSH-MyGo.exe') ./cmd/dsh-mygo
+          go build -trimpath -ldflags $flags -o (Join-Path $pwd 'dist\DSH-MyGo.exe') ./cmd/dsh-mygo
           if ($LASTEXITCODE -ne 0) { throw "Go build failed with exit code $LASTEXITCODE." }
           $nativeCache = $env:LOCALAPPDATA
           try {
-            $env:LOCALAPPDATA = Join-Path $pwd '.research
-ative-cache'
+            $env:LOCALAPPDATA = Join-Path $pwd '.research\native-cache'
             go run ./tools/terminal-library (Join-Path $pwd 'dist')
             if ($LASTEXITCODE -ne 0) { throw "Terminal library staging failed with exit code $LASTEXITCODE." }
           } finally { $env:LOCALAPPDATA = $nativeCache }
-          Get-Item (Join-Path $pwd 'distDSH-MyGo.exe') | Select-Object FullName,Length
+          Get-Item (Join-Path $pwd 'dist\DSH-MyGo.exe') | Select-Object FullName,Length
 
       - name: Verify PE architecture is ARM64
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          $p = Join-Path $pwd 'distDSH-MyGo.exe'
+          $p = Join-Path $pwd 'dist\DSH-MyGo.exe'
           $fs = [IO.File]::OpenRead($p); $br = [IO.BinaryReader]::new($fs)
           $fs.Position = 0x3c; $pe = $br.ReadInt32()
           $fs.Position = $pe + 4; $machine = $br.ReadUInt16()
@@ -91,21 +90,14 @@ ative-cache'
           $ErrorActionPreference='Stop'
           $PKG = "DSH-MyGo-$($env:VERSION)-windows-arm64"
           New-Item -ItemType Directory -Force -Path (Join-Path $pwd "stage\$PKG") | Out-Null
-          Copy-Item (Join-Path $pwd 'distDSH-MyGo.exe') -Destination (Join-Path $pwd "stage\$PKGDSH-MyGo.exe")
-          Copy-Item (Join-Path $pwd 'LICENSE') -Destination (Join-Path $pwd "stage\$PKGLICENSE")
-          Copy-Item (Join-Path $pwd 'README.md') -Destination (Join-Path $pwd "stage\$PKGREADME.md")
-          $txt = @"
-          DSH-MyGo for Windows ARM64 (native Go build, no WebView/Chromium)
-          Built on windows-11-arm runner by GitHub Actions from source.
-
-          Portable build; does not bundle the DSH SDK runtime.
-          Data directory: next to the exe as DSH-MyGo-data
-          "@
-          $txt | Set-Content -Encoding UTF8 (Join-Path $pwd "stage\$PKGRUN.txt")
+          Copy-Item (Join-Path $pwd 'dist\DSH-MyGo.exe') -Destination (Join-Path $pwd "stage\$PKG\DSH-MyGo.exe")
+          Copy-Item (Join-Path $pwd 'LICENSE') -Destination (Join-Path $pwd "stage\$PKG\LICENSE")
+          Copy-Item (Join-Path $pwd 'README.md') -Destination (Join-Path $pwd "stage\$PKG\README.md")
+          Set-Content -Encoding UTF8 (Join-Path $pwd "stage\$PKG\RUN.txt") "DSH-MyGo for Windows ARM64 (native Go build, no WebView/Chromium). Built on windows-11-arm runner. Portable build; data next to exe as DSH-MyGo-data."
           $zip = Join-Path $pwd "dist\$PKG.zip"
           Compress-Archive -Path (Join-Path $pwd "stage\$PKG") -DestinationPath $zip -Force
-          $binHash = (Get-FileHash (Join-Path $pwd 'distDSH-MyGo.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$binHash  DSH-MyGo.exe" | Set-Content -Encoding ASCII (Join-Path $pwd 'distDSH-MyGo.exe.sha256')
+          $binHash = (Get-FileHash (Join-Path $pwd 'dist\DSH-MyGo.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$binHash  DSH-MyGo.exe" | Set-Content -Encoding ASCII (Join-Path $pwd 'dist\DSH-MyGo.exe.sha256')
           $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$zipHash  $PKG.zip" | Set-Content -Encoding ASCII (Join-Path $pwd "dist\$PKG.zip.sha256")
           Get-ChildItem dist | Select-Object Name,Length
@@ -124,7 +116,7 @@ ative-cache'
   release:
     name: publish-arm64-release
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
     runs-on: ubuntu-24.04
     steps:
       - name: Download artifacts
@@ -140,6 +132,7 @@ ative-cache'
         run: |
           set -euo pipefail
           TAG="nightly-win-arm64-$(echo "${{ github.sha }}" | cut -c1-7)"
+          $TAG=$TAG
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip dist/*.sha256 --clobber
           else
@@ -147,6 +140,6 @@ ative-cache'
               --title "DSH-MyGo $TAG (windows arm64)" \
               --prerelease \
               --target "${{ github.sha }}" \
-              --notes "Native Windows ARM64 builds from commit ${{ github.sha }} (workflow .github/workflows/build-windows-arm64.yml, runner windows-11-arm)."
+              --notes "Native Windows ARM64 builds from commit ${{ github.sha }} (workflow build-windows-arm64.yml, runner windows-11-arm)."
           fi
           gh release view "$TAG" --json url --jq .url
