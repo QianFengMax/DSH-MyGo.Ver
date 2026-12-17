@@ -1,0 +1,160 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the result to Releases"
+        type: boolean
+        default: false
+      tag:
+        description: "Release tag (empty = nightly-<short sha>)"
+        type: string
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: windows-amd64
+    runs-on: windows-latest
+    env:
+      CGO_ENABLED: "0"
+      GOOS: windows
+      GOARCH: amd64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Toolchain info
+        run: |
+          go version
+          go env GOOS GOARCH CGO_ENABLED
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            $VERSION = '${{ github.ref_name }}' -replace '^v',''
+          } else {
+            $VERSION = (git describe --tags --always 2>$null)
+            if (-not $VERSION) { $VERSION = 'dev' }
+          }
+          "VERSION=$VERSION" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SHORT_SHA=$((git rev-parse --short HEAD))" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "VERSION=$VERSION"
+
+      - name: Build native Windows binary
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          & (Join-Path $pwd 'scripts/build-windows.ps1') -Version $env:VERSION -OutputDir (Join-Path $pwd 'dist') | Out-Host
+
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PKG = "DSH-MyGo-$($env:VERSION)-windows-amd64"
+          New-Item -ItemType Directory -Force -Path (Join-Path $pwd "stage\$PKG") | Out-Null
+          Copy-Item (Join-Path $pwd 'dist\DSH-MyGo.exe') -Destination (Join-Path $pwd "stage\$PKG\DSH-MyGo.exe")
+          Copy-Item (Join-Path $pwd 'LICENSE') -Destination (Join-Path $pwd "stage\$PKG\LICENSE")
+          Copy-Item (Join-Path $pwd 'README.md') -Destination (Join-Path $pwd "stage\$PKG\README.md")
+          $txt = @"
+          DSH-MyGo for Windows (native Go build, no WebView/Chromium)
+          Built by GitHub Actions from source.
+
+          This portable build does not bundle the DSH SDK runtime.
+          If DSH features need an installed SDK, set DSH_MYGO_RUNTIME_ROOT
+          to an unpacked SDK directory before launching.
+
+          Data directory: next to the exe as DSH-MyGo-data
+          "@
+          $txt | Set-Content -Encoding UTF8 (Join-Path $pwd "stage\$PKG\RUN.txt")
+          $zip = Join-Path $pwd "dist\$PKG.zip"
+          Compress-Archive -Path (Join-Path $pwd "stage\$PKG") -DestinationPath $zip -Force
+          $binHash = (Get-FileHash (Join-Path $pwd 'dist\DSH-MyGo.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$binHash  DSH-MyGo.exe" | Set-Content -Encoding ASCII (Join-Path $pwd 'dist\DSH-MyGo.exe.sha256')
+          $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipHash  $PKG.zip" | Set-Content -Encoding ASCII (Join-Path $pwd "dist\$PKG.zip.sha256")
+          Get-ChildItem dist | Select-Object Name,Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: dsh-mygo-windows-amd64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/DSH-MyGo.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: publish-windows-release
+    needs: build
+    if: >-
+      github.ref_type == 'tag' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+            PRE="false"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+            PRE="true"
+          else
+            TAG="nightly-win-$(echo "${{ github.sha }}" | cut -c1-7)"
+            PRE="true"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          ls -l dist
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.tag.outputs.tag }}"
+          PRE="${{ steps.tag.outputs.prerelease }}"
+          ARGS=""
+          if [ "$PRE" = "true" ]; then ARGS="--prerelease"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip dist/*.sha256 --clobber
+          else
+            gh release create "$TAG" dist/*.zip dist/*.sha256 \
+              --title "DSH-MyGo $TAG (windows)" \
+              $ARGS \
+              --target "${{ github.sha }}" \
+              --notes "Native Windows builds from commit ${{ github.sha }} (workflow .github/workflows/build-windows.yml)."
+          fi
+          gh release view "$TAG" --json url --jq .url
